@@ -261,6 +261,17 @@ public class MainActivity extends SDLActivity
             conf.put("fullscreen", true);
             // Mobile GPU drivers often need these to draw tilemaps/text right
             conf.put("subImageFix", Prefs.gpuFix(this));
+            if (!mIsOneShot) {
+                // Pokémon Uranium profile: stable 40 FPS target, no VSync pacing.
+                conf.put("fixedFramerate", 40);
+                conf.put("vsync", false);
+                conf.put("syncToRefreshrate", false);
+                conf.put("frameSkip", false);
+                conf.put("gameFolder", GAME_PATH);
+                conf.put("RTP", new JSONArray());
+                conf.put("fullscreen", true);
+                conf.put("integerScalingActive", true);
+            }
             if (mIsOneShot) {
                 File script = extractAsset("oneshot/oneshot_android.rb", "oneshot_android.rb");
                 if (script != null)
@@ -278,20 +289,21 @@ public class MainActivity extends SDLActivity
             if (preload.length() > 0)
                 conf.put("preloadScript", preload);
 
-            // RTP (standard RPG Maker graphics/sounds most XP/VX games need):
-            // mkxp-z/RTP/<Standard|RPGVX|RPGVXAce> on the storage or in app storage
+            // Pokémon Uranium is self-contained: deliberately do not mount an RTP.
+            // Other supported games retain the original automatic RTP discovery.
             JSONArray rtp = new JSONArray();
-            int rv = rgss > 0 ? rgss : 1;
-            String rtpName = rv == 3 ? "RPGVXAce" : rv == 2 ? "RPGVX" : "Standard";
-            for (File base : new File[] {new File(AppPaths.traditional(), "RTP"), new File(AppPaths.root(this), "RTP")}) {
-                File d = new File(base, rtpName);
-                if (new File(d, "Graphics").isDirectory())
-                    rtp.put(d.getAbsolutePath());
-                else if (new File(base, "Graphics").isDirectory())
-                    rtp.put(base.getAbsolutePath());
+            if (mIsOneShot) {
+                int rv = rgss > 0 ? rgss : 1;
+                String rtpName = rv == 3 ? "RPGVXAce" : rv == 2 ? "RPGVX" : "Standard";
+                for (File base : new File[] {new File(AppPaths.traditional(), "RTP"), new File(AppPaths.root(this), "RTP")}) {
+                    File d = new File(base, rtpName);
+                    if (new File(d, "Graphics").isDirectory())
+                        rtp.put(d.getAbsolutePath());
+                    else if (new File(base, "Graphics").isDirectory())
+                        rtp.put(base.getAbsolutePath());
+                }
             }
-            if (rtp.length() > 0)
-                conf.put("RTP", rtp);
+            conf.put("RTP", rtp);
 
             File out = new File(AppPaths.runtime(this), "launch_" + id + ".json");
             try (OutputStream os = new FileOutputStream(out)) {

@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        abi: [ armeabi-v7a, arm64-v8a, x86, x86_64 ]
+        abi: [ arm64-v8a ]
 
     steps:
       - uses: actions/checkout@v4
@@ -201,10 +201,11 @@ jobs:
 
       - name: Check 16 KB alignment of packaged libraries
         run: |
-          APK=$(ls app/build/outputs/apk/release/*universal*.apk | head -1)
+          APK=$(find app/build/outputs/apk/release -maxdepth 1 -name "*arm64-v8a*.apk" | head -1)
+          test -n "$APK" || { echo "::error::ARM64 release APK not found"; exit 1; }
           mkdir -p /tmp/apk && unzip -q -o "$APK" 'lib/*' -d /tmp/apk
           READELF=$(ls $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf)
-          for so in /tmp/apk/lib/arm64-v8a/*.so /tmp/apk/lib/x86_64/*.so; do
+          for so in /tmp/apk/lib/arm64-v8a/*.so; do
             align=$($READELF -lW "$so" | awk '/LOAD/ {print $NF; exit}')
             echo "$(basename $so): $align"
             [ "$align" = "0x4000" ] || [ "$align" = "0x10000" ] || { echo "::error::$so is not 16 KB aligned"; exit 1; }
@@ -214,16 +215,15 @@ jobs:
         run: |
           READELF=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf
           SYSTEM="libc.so libm.so libdl.so liblog.so libz.so libandroid.so libEGL.so libGLESv1_CM.so libGLESv2.so libOpenSLES.so libjnigraphics.so"
-          for abi in /tmp/apk/lib/*; do
-            for so in $abi/*.so; do
-              for dep in $($READELF -d "$so" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p'); do
-                if ! echo " $SYSTEM " | grep -q " $dep " && [ ! -f "$abi/$dep" ]; then
-                  echo "::error::$(basename $abi)/$(basename $so) needs $dep, which is not in the APK"; exit 1
-                fi
-              done
+          abi=/tmp/apk/lib/arm64-v8a
+          for so in "$abi"/*.so; do
+            for dep in $($READELF -d "$so" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p'); do
+              if ! echo " $SYSTEM " | grep -q " $dep " && [ ! -f "$abi/$dep" ]; then
+                echo "::error::arm64-v8a/$(basename "$so") needs $dep, which is not in the APK"; exit 1
+              fi
             done
-            echo "$(basename $abi): OK ($(ls $abi | tr '\n' ' '))"
           done
+          echo "arm64-v8a: OK ($(ls "$abi" | tr '\n' ' '))"
 
       - name: Sign APKs with release key (optional)
         env:
@@ -275,10 +275,9 @@ jobs:
 
             Automated build from commit `${{ github.sha }}`.
 
-            * `*-universal-*.apk`: every ABI (recommended if unsure)
-            * `*-arm64-v8a-*`, `*-armeabi-v7a-*`, `*-x86_64-*`, `*-x86-*`: one ABI, smaller
+            * `*-arm64-v8a-*.apk`: ARM64-v8a only.
 
-            Android 4.4 (32-bit) / 5.0 (64-bit) to Android 17. 16 KB page devices supported.
+            Pokémon Uranium Android launcher. Minimum Android 7.0 (API 24); 16 KB page alignment is enabled.
 
             Other platforms (added by the "Linux & iOS builds" job a few minutes later):
             * `mkxp-z_*.deb`: Debian, Ubuntu, Mobian, Droidian (amd64 / arm64)

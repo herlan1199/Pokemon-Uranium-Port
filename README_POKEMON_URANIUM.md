@@ -1,0 +1,34 @@
+# Pokémon Uranium Android — working project base
+
+This project adapts the supplied mkxp-z Android Reworked source into a dedicated Pokémon Uranium launcher.
+
+## Current changes
+
+- Dedicated Jetpack Compose Material 3 launcher.
+- Launcher filters imported game folders for Pokémon Uranium.
+- Existing Java/SDL/mkxp-z runtime and touch/gamepad implementation are retained.
+- Existing SAF/ZIP import and archive-analysis flow is retained through the original import screen.
+- Android minimum SDK 24; target SDK 35; native build/package restricted to `arm64-v8a`.
+- Game launch profile writes `fixedFramerate: 40`, `vsync: false`, `syncToRefreshrate: false`, `gameFolder`, fullscreen and an empty `RTP` array for non-OneShot games.
+- GitHub Actions native matrix restricted to ARM64-v8a and release APK check updated accordingly.
+
+## Build
+
+The source ZIP does not include downloaded third-party native dependency source trees (SDL2, Ruby, OpenAL, etc.). The existing GitHub Actions workflow downloads and builds those dependencies before assembling the APK. Use GitHub Actions on a repository containing this project:
+
+1. Push the project to GitHub.
+2. Open **Actions → Android Build & Release**.
+3. Run the workflow manually or push to the configured branch.
+4. Download the `mkxp-z-android-apks` artifact and install the ARM64 APK.
+
+The local native build requires Android SDK, NDK `25.2.9519653`, host Ruby and the dependencies fetched by `app/jni/get_deps.sh`.
+
+## Important compatibility note
+
+The project detects RGSS archive formats and can inspect `Game.rgssad`, but a successful archive scan is not proof that every Pokémon Uranium script or native feature works. Actual game startup, map transitions, battles, audio, saves and long-session stability still require testing on an ARM64 Android device. The 40 FPS setting is a target, not a performance guarantee.
+
+The `screenScale` key is not a recognized mkxp-z configuration option in the supplied engine source, so this adaptation does not write an unsupported key. It enables integer scaling instead.
+
+## Game files
+
+The game itself is not included. Import the user's own Pokémon Uranium game folder or ZIP through the launcher. Keep the folder structure intact, including `Game.rgssad` and `Game.ini` when present.

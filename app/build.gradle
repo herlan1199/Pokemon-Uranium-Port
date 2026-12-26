@@ -1,28 +1,29 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
-// ABIs to build/package. Override with -PmkxpAbis=arm64-v8a,x86_64
-def mkxpAbis = (project.findProperty('mkxpAbis') ?: 'armeabi-v7a,arm64-v8a,x86,x86_64')
-        .toString().split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+// Dedicated distribution: ARM64-v8a only.
+def mkxpAbis = ['arm64-v8a']
 
 android {
     namespace = 'com.hatkid.mkxpz'
 
-    // Android 17 (API 37)
+    // Android SDK platform used to compile this dedicated launcher (API 37)
     compileSdk = 37
 
-    // NDK r25c is the newest NDK that still targets Android 4.4 (API 19).
+    // NDK r25c is pinned to the native dependency versions in this source tree.
     // 16 KB page alignment is forced through linker flags (see jni/Application.mk).
     ndkVersion = '25.2.9519653'
 
     defaultConfig {
-        applicationId = 'com.hatkid.mkxpz'
-        // Android 4.4 KitKat (32-bit ABIs). 64-bit ABIs need Android 5.0+.
-        minSdk = 19
-        targetSdk = 37
-        versionCode = 30
-        versionName = '0.3.0'
+        applicationId = 'com.herlan.pokemonuranium'
+        // Android 7.0+; this dedicated build ships ARM64-v8a only.
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = '1.0.0'
 
         externalNativeBuild {
             ndkBuild {
@@ -66,7 +67,7 @@ android {
             enable = true
             reset()
             include(*mkxpAbis)
-            universalApk = true
+            universalApk = false
         }
     }
 
@@ -101,4 +102,11 @@ base {
 
 dependencies {
     implementation 'com.intuit.sdp:sdp-android:1.1.0'
+    implementation platform('androidx.compose:compose-bom:2025.10.00')
+    implementation 'androidx.activity:activity-compose:1.11.0'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
 }
