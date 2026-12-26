@@ -54,3 +54,8 @@ The build is restricted to `arm64-v8a`, excludes the unused SDP library and the
 large Material extended icon pack, and limits packaged resource locales to English
 and Spanish. The native engine remains required and is not removed by R8.
 Only the Release variant is assembled by GitHub Actions.
+
+
+## URCL Smart Extraction
+
+Pokémon Uranium RGSSAD v1 archives are extracted once into app-private storage. URCL fingerprints the archive, validates the extracted script database, and skips extraction on later launches unless the archive changes. mkxp-z then reads normal `Data/`, `Graphics/`, and `Audio/` directories; the original archive remains untouched. See [URCL-SMART-EXTRACTION.md](URCL-SMART-EXTRACTION.md).

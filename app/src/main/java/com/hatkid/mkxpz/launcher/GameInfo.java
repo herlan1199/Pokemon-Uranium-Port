@@ -59,6 +59,9 @@ public class GameInfo
         if (new File(dir, "Game.rgssad").isFile() || new File(dir, "Game.rgss2a").isFile()
             || new File(dir, "Game.rgss3a").isFile())
             return true;
+        File[] rootFiles = dir.listFiles();
+        if (rootFiles != null) for (File f : rootFiles)
+            if (f.isFile() && f.getName().toLowerCase(Locale.ROOT).endsWith(".rgssad")) return true;
         File data = new File(dir, "Data");
         return new File(data, "Scripts.rxdata").isFile() || new File(data, "xScripts.rxdata").isFile()
             || new File(data, "Scripts.rvdata").isFile() || new File(data, "Scripts.rvdata2").isFile();

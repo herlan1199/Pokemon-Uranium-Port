@@ -37,7 +37,8 @@ public final class RgssArchive
             r.readFully(magic);
             if (!new String(magic, 0, 6, "ISO-8859-1").equals("RGSSAD"))
                 throw new IOException("not an RGSS archive");
-            int ver = magic[7];
+            if (magic[6] != 0) throw new IOException("invalid RGSS archive header");
+            int ver = magic[7] & 0xff;
             RgssArchive a = new RgssArchive(f, ver);
             if (ver == 1) {
                 int key = 0xDEADCAFE;
@@ -53,8 +54,10 @@ public final class RgssArchive
                     e.size = u32(r) ^ key; key = key * 7 + 3;
                     e.offset = r.getFilePointer();
                     e.key = key;
+                    if (e.size < 0 || e.offset + (long)e.size > len)
+                        throw new IOException("invalid RGSSAD entry bounds: " + e.name);
                     a.entries.add(e);
-                    r.seek(e.offset + (e.size & 0xffffffffL));
+                    r.seek(e.offset + (long)e.size);
                 }
             } else if (ver == 3) {
                 int key = u32(r) * 9 + 3;

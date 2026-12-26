@@ -526,9 +526,18 @@ public class LauncherActivity extends Activity
             Exception error = null;
             try {
                 job.run(holder[0]);
+                flattenSingleSubfolder(dest);
+                // RGSSAD games are expanded once into the private game folder.
+                // Subsequent launches only verify the archive fingerprint and skip extraction.
+                com.hatkid.mkxpz.analyzer.UrclSmartExtraction.extractIfNeeded(dest,
+                    new com.hatkid.mkxpz.analyzer.UrclSmartExtraction.Progress() {
+                        @Override public void update(String name, long done, long total) {
+                            runOnUiThread(() -> mProgress.update("URCL · " + name, done, total, 0, 0));
+                        }
+                        @Override public boolean cancelled() { return holder[0].isCancelled(); }
+                    });
                 //noinspection ResultOfMethodCallIgnored
                 marker.delete();
-                flattenSingleSubfolder(dest);
             } catch (Exception e) {
                 error = e;
             }
@@ -736,6 +745,42 @@ public class LauncherActivity extends Activity
             Storage.request(this);
             return;
         }
+        if (g.source == GameInfo.Source.INTERNAL) {
+            // Check the source archive fingerprint off the UI thread. If it changed,
+            // refresh the extracted files before the native engine opens the game.
+            final java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean(false);
+            final Ui.Progress progress = new Ui.Progress(this, "Preparando recursos del juego…", () -> cancelled.set(true));
+            progress.show();
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            new Thread(() -> {
+                Exception failure = null;
+                try {
+                    com.hatkid.mkxpz.analyzer.UrclSmartExtraction.extractIfNeeded(g.dir,
+                        new com.hatkid.mkxpz.analyzer.UrclSmartExtraction.Progress() {
+                            @Override public void update(String name, long done, long total) {
+                                runOnUiThread(() -> progress.update("URCL · " + name, done, total, 0, 0));
+                            }
+                            @Override public boolean cancelled() { return cancelled.get(); }
+                        });
+                } catch (Exception e) { failure = e; }
+                final Exception result = failure;
+                runOnUiThread(() -> {
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    progress.dismiss();
+                    if (result instanceof FileOps.CancelledException) return;
+                    if (result != null) {
+                        Ui.error(this, "No se pudieron preparar los recursos RGSSAD: " + result.getMessage());
+                        return;
+                    }
+                    startGameActivity(g);
+                });
+            }, "urcl-prepare").start();
+        } else {
+            startGameActivity(g);
+        }
+    }
+
+    private void startGameActivity(GameInfo g) {
         Intent i = new Intent(this, MainActivity.class);
         i.putExtra(MainActivity.EXTRA_GAME_PATH, g.dir.getAbsolutePath());
         i.putExtra(MainActivity.EXTRA_GAME_TITLE, g.title);
