@@ -192,10 +192,11 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      - name: Build APKs
+
+      - name: Build APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleArm64V8aRelease --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Check 16 KB alignment of packaged libraries
         run: |
