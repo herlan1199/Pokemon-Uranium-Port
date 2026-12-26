@@ -2,7 +2,7 @@
   <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="mkxp-z">
 </p>
 
-<h1 align="center">mkxp-z Reworked Plus</h1>
+<h1 align="center">mkxp-z Reworked</h1>
 
 <p align="center">
 Play <b>RPG Maker XP / VX / VX Ace</b> games (including <b>OneShot from Steam/itch.io</b>)

@@ -32,3 +32,16 @@ The `screenScale` key is not a recognized mkxp-z configuration option in the sup
 ## Game files
 
 The game itself is not included. Import the user's own Pokémon Uranium game folder or ZIP through the launcher. Keep the folder structure intact, including `Game.rgssad` and `Game.ini` when present.
+
+
+## Gradle / Kotlin compatibility fix
+
+This project uses Android Gradle Plugin 9.5.0, which provides built-in Kotlin
+support. Therefore the legacy `org.jetbrains.kotlin.android` plugin must not
+be applied in either the root or app Gradle plugin block. The Compose compiler
+plugin (`org.jetbrains.kotlin.plugin.compose`) remains enabled.
+
+The GitHub Actions workflow is Android-only. It builds native dependencies
+for `arm64-v8a`, assembles the Release APK, checks packaged native libraries,
+and optionally creates an Android GitHub Release. Linux/iOS packaging and
+artifact-cleanup jobs have been removed.
