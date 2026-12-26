@@ -45,3 +45,12 @@ The GitHub Actions workflow is Android-only. It builds native dependencies
 for `arm64-v8a`, assembles the Release APK, checks packaged native libraries,
 and optionally creates an Android GitHub Release. Linux/iOS packaging and
 artifact-cleanup jobs have been removed.
+
+
+## Release APK size optimizations
+
+The Android release variant enables R8 code shrinking/obfuscation and resource shrinking.
+The build is restricted to `arm64-v8a`, excludes the unused SDP library and the
+large Material extended icon pack, and limits packaged resource locales to English
+and Spanish. The native engine remains required and is not removed by R8.
+Only the Release variant is assembled by GitHub Actions.

@@ -9,8 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Gamepad
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
@@ -133,7 +132,7 @@ private fun PokemonLauncher(
                         } else {
                             Text("Todavía no has importado los archivos del juego.", color = Color.White, fontSize = 14.sp)
                             Button(onClick = onImport, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
-                                Icon(Icons.Default.FolderOpen, contentDescription = null)
+                                Icon(Icons.Default.Menu, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
                                 Text("IMPORTAR POKÉMON URANIUM", fontWeight = FontWeight.Bold)
                             }
@@ -145,13 +144,13 @@ private fun PokemonLauncher(
                 Text("CENTRO DE CONTROL", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FeatureCard("Controles", "Táctiles y gamepad", Icons.Default.Gamepad, Modifier.weight(1f))
+                    FeatureCard("Controles", "Táctiles y gamepad", Icons.Default.Settings, Modifier.weight(1f))
                     FeatureCard("Motor", "mkxp-z nativo", Icons.Default.Info, Modifier.weight(1f))
                 }
             }
             item {
                 OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-                    Icon(Icons.Default.FolderOpen, contentDescription = null)
+                    Icon(Icons.Default.Menu, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("GESTIONAR ARCHIVOS DEL JUEGO")
                 }

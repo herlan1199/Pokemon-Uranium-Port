@@ -4,7 +4,6 @@ on:
   push:
     branches: [ main, master, 'android17-**' ]
     tags: [ 'v*.*.*' ]
-  pull_request:
   workflow_call:
     inputs:
       ref:
@@ -190,13 +189,13 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
           restore-keys: gradle-${{ runner.os }}-
 
       - name: Build APKs
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          ./gradlew assembleArm64V8aRelease --no-daemon --stacktrace
 
       - name: Check 16 KB alignment of packaged libraries
         run: |
