@@ -1,0 +1,35 @@
+# Fase 1 de URCL 2.0: comprobar que Ruby 1.8.7 real compila para Android ARM64.
+# No cambia el APK actual (que sigue usando Ruby 3.1).
+name: Ruby 1.8.7 ARM64 probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: NDK
+        run: yes | "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager "ndk;25.2.9519653" >/dev/null
+      - name: Fuentes Ruby 1.8.7-p374
+        run: |
+          curl -fLO https://cache.ruby-lang.org/pub/ruby/1.8/ruby-1.8.7-p374.tar.gz
+          sha256sum ruby-1.8.7-p374.tar.gz
+          tar xzf ruby-1.8.7-p374.tar.gz
+          sudo apt-get update && sudo apt-get install -y autotools-dev
+          cp /usr/share/misc/config.{sub,guess} ruby-1.8.7-p374/
+      - name: Compilar miniruby
+        working-directory: ruby-1.8.7-p374
+        run: |
+          B="$ANDROID_HOME/ndk/25.2.9519653/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          CC="$B/aarch64-linux-android24-clang" AR="$B/llvm-ar" RANLIB="$B/llvm-ranlib" \
+          CFLAGS="-O2 -fPIC -std=gnu89 -fno-strict-aliasing -fcommon -Wno-error=implicit-function-declaration -Wno-error=int-conversion" \
+          ac_cv_func_getpgrp_void=yes ac_cv_func_setpgrp_void=yes \
+          ./configure --host=aarch64-linux-android --build=x86_64-linux-gnu --disable-pthread --disable-shared
+          make miniruby
+          file miniruby | grep -q aarch64
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ruby187-probe
+          path: |
+            ruby-1.8.7-p374/miniruby
+            ruby-1.8.7-p374/*.a
+            ruby-1.8.7-p374/config.log
