@@ -4,7 +4,7 @@
 # 64-bit ABIs are automatically raised to API 21 by the NDK (first release
 # with 64-bit support).
 APP_ABI      := arm64-v8a
-APP_PLATFORM := android-24
+APP_PLATFORM := android-21
 
 # Release optimizations (was "debug" before, which disabled all optimizations)
 APP_OPTIM := release

@@ -995,8 +995,17 @@ static void runRMXPScripts(BacktraceData &btData) {
         for (long i = 0; i < scriptCount; ++i) {
             VALUE script = rb_ary_entry(scriptArray, i);
             VALUE scriptDecoded = rb_ary_entry(script, 3);
-            VALUE string =
-            newStringUTF8(RSTRING_PTR(scriptDecoded), RSTRING_LEN(scriptDecoded));
+            // RGSS1 was built around Ruby 1.8, where Strings were byte sequences
+            // and /n regular expressions operated on those bytes. Ruby 3.1 tags
+            // script source as UTF-8 by default, which rejects legacy /n patterns
+            // containing escaped multibyte sequences and can mix UTF-8/ASCII-8BIT
+            // when those patterns are interpolated dynamically. Evaluate only
+            // RGSS1 source as ASCII-8BIT to restore the original byte-string model.
+            // The byte content is unchanged; RGSS2/3 keep modern UTF-8 semantics.
+            VALUE string = (rgssVer == 1)
+                ? rb_enc_str_new(RSTRING_PTR(scriptDecoded), RSTRING_LEN(scriptDecoded),
+                                 rb_ascii8bit_encoding())
+                : newStringUTF8(RSTRING_PTR(scriptDecoded), RSTRING_LEN(scriptDecoded));
             
             VALUE fname;
             const char *scriptName = RSTRING_PTR(rb_ary_entry(script, 1));

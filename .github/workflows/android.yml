@@ -192,8 +192,7 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
           restore-keys: gradle-${{ runner.os }}-
 
-
-      - name: Build APK
+      - name: Build APKs
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace
