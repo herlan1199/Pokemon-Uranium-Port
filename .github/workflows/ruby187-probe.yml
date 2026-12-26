@@ -6,6 +6,7 @@ jobs:
   probe:
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - name: NDK
         run: yes | "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager "ndk;25.2.9519653" >/dev/null
       - name: Fuentes Ruby 1.8.7-p374
@@ -25,6 +26,11 @@ jobs:
           ./configure --host=aarch64-linux-android --build=x86_64-linux-gnu --disable-pthread --disable-shared
           make miniruby
           file miniruby | grep -q aarch64
+      - name: Comprobar binding de mkxp-z contra Ruby 1.8.7
+        if: always()
+        run: |
+          sudo apt-get update && sudo apt-get install -y libpixman-1-dev xxd
+          bash tools/check-ruby187-binding.sh ruby-1.8.7-p374
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -33,3 +39,4 @@ jobs:
             ruby-1.8.7-p374/miniruby
             ruby-1.8.7-p374/*.a
             ruby-1.8.7-p374/config.log
+            /tmp/binding187.log
