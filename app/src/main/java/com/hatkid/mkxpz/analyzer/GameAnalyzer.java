@@ -31,7 +31,7 @@ import java.util.zip.Inflater;
  */
 public final class GameAnalyzer
 {
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
 
     /** Feature id -> regex searched in the scripts. */
     private static final Map<String, Pattern> FEATURES = new LinkedHashMap<>();
@@ -39,7 +39,7 @@ public final class GameAnalyzer
         FEATURES.put("win32api", Pattern.compile("Win32API"));
         FEATURES.put("oneshot_modules", Pattern.compile("\\b(Oneshot|Journal|Wallpaper|Niko)\\.[a-z_]+"));
         FEATURES.put("steam", Pattern.compile("\\bSteam\\.(unlock|lock|enabled)"));
-        FEATURES.put("registry", Pattern.compile("RegOpenKey|RegQueryValue|RegSetValue"));
+        FEATURES.put("registry", Pattern.compile("Reg(Open|Query|Set|Create|Close|Delete|Enum)[A-Za-z]*|advapi32(?:\\.dll)?|HKEY_[A-Z_]+", Pattern.CASE_INSENSITIVE));
         FEATURES.put("ini_read", Pattern.compile("GetPrivateProfileString"));
         FEATURES.put("key_state", Pattern.compile("GetAsyncKeyState|GetKeyState|GetKeyboardState"));
         FEATURES.put("window_api", Pattern.compile("FindWindow|GetActiveWindow|SetWindowPos|MoveWindow|GetWindowRect|ShowWindow"));
@@ -47,8 +47,8 @@ public final class GameAnalyzer
         FEATURES.put("mouse_api", Pattern.compile("GetCursorPos|ScreenToClient|ShowCursor|Mouse\\.(x|y|pos|press|trigger)"));
         FEATURES.put("mkxp_aware", Pattern.compile("\\bMKXP\\b|System\\.(platform|data_directory|user_name)"));
         FEATURES.put("resize_screen", Pattern.compile("Graphics\\.resize_screen\\s*\\(?\\s*(\\d+)\\s*,\\s*(\\d+)"));
-        FEATURES.put("custom_resolution_dll", Pattern.compile("Display\\.dll|Resolution\\.dll|RGSSLinker"));
-        FEATURES.put("external_dll", Pattern.compile("\\.dll['\"]"));
+        FEATURES.put("custom_resolution_dll", Pattern.compile("Display\\.dll|Resolution\\.dll|RGSSLinker|Set(Screen|Window|Video)?Resolution|ChangeResolution", Pattern.CASE_INSENSITIVE));
+        FEATURES.put("external_dll", Pattern.compile("[A-Za-z0-9_.-]+\\.dll", Pattern.CASE_INSENSITIVE));
         FEATURES.put("require", Pattern.compile("^\\s*require\\s", Pattern.MULTILINE));
         FEATURES.put("font_default", Pattern.compile("Font\\.default_name\\s*=\\s*([^\\n]+)"));
         FEATURES.put("video", Pattern.compile("Graphics\\.play_movie|\\.ogv['\"]"));
@@ -226,15 +226,21 @@ public final class GameAnalyzer
             if (oneshot) {
                 r.put("game", "oneshot");
                 patches.put("oneshot");
-            } else if (feats.has("win32api") || feats.has("ini_read") || feats.has("key_state")) {
+            } else if (feats.has("win32api") || feats.has("ini_read") || feats.has("key_state")
+                    || feats.has("registry") || feats.has("window_api")
+                    || feats.has("mouse_api") || feats.has("message_box")
+                    || feats.has("custom_resolution_dll") || feats.has("external_dll")) {
                 patches.put("win32api");
             }
+            JSONArray handled = new JSONArray();
             if (feats.has("custom_resolution_dll"))
-                warnings.put("Uses a resolution DLL; mkxp-z resizes with Graphics.resize_screen instead");
+                handled.put("Resolution DLL calls are translated to Graphics.resize_screen");
             if (feats.has("external_dll") && !oneshot)
-                warnings.put("Calls Windows DLLs; those calls get safe dummy results on Android");
+                handled.put("Windows DLL calls are handled by the Android Win32API compatibility stub");
             if (feats.has("registry"))
-                warnings.put("Reads the Windows registry; dummy values are returned");
+                handled.put("Windows registry reads use safe Android-compatible defaults");
+            if (handled.length() > 0)
+                r.put("handledCompatibility", handled);
             if (feats.has("require"))
                 warnings.put("Loads external Ruby files with require");
             if (feats.has("video"))
@@ -376,6 +382,9 @@ public final class GameAnalyzer
             JSONArray p = o.optJSONArray("patches");
             s.append("\nPatches: ").append(p == null || p.length() == 0 ? "-" : p.join(", ").replace("\"", ""));
         } catch (Exception ignored) {}
+        JSONArray handled = o.optJSONArray("handledCompatibility");
+        for (int i = 0; handled != null && i < handled.length(); i++)
+            s.append("\n✓ ").append(handled.optString(i));
         JSONArray w = o.optJSONArray("warnings");
         for (int i = 0; w != null && i < w.length(); i++) s.append("\n⚠ ").append(w.optString(i));
         if (o.optBoolean("overridden")) s.append("\n(mkxpz-compat.json applied)");
