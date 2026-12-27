@@ -27,9 +27,6 @@ public class TouchControl
     // runtime state
     transient boolean pressed;
     transient boolean latched;
-    /** Joystick knob offset from the centre, in pixels. */
-    transient float knobX, knobY;
-    transient long downAt;
 
     public TouchControl() {}
 

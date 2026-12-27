@@ -117,11 +117,17 @@ public class TouchLayout
     {
         TouchLayout l = new TouchLayout();
         l.controls.add(new TouchControl(TouchControl.DPAD, 0, "", 0.13f, 0.68f, 150));
-        // Pokemon Uranium: joystick + 4 botones
-        l.controls.add(b(KeyEvent.KEYCODE_C, "A", 0.91f, 0.64f));                  // interactuar
-        l.controls.add(b(KeyEvent.KEYCODE_BUTTON_B, "B", 0.81f, 0.80f));           // toque: atras; mantener: correr
-        l.controls.add(b(KeyEvent.KEYCODE_X, "MENU", 0.94f, 0.14f));               // menu de pausa
-        l.controls.add(b(KeyEvent.KEYCODE_F5, "ITEM", 0.80f, 0.56f));              // objeto fijado
+        l.controls.add(b(KeyEvent.KEYCODE_C, "C", 0.93f, 0.62f));
+        l.controls.add(b(KeyEvent.KEYCODE_X, "B", 0.85f, 0.76f));
+        l.controls.add(b(KeyEvent.KEYCODE_Z, "A", 0.77f, 0.88f));
+        l.controls.add(b(KeyEvent.KEYCODE_A, "X", 0.85f, 0.48f));
+        l.controls.add(b(KeyEvent.KEYCODE_S, "Y", 0.93f, 0.36f));
+        l.controls.add(b(KeyEvent.KEYCODE_D, "Z", 0.77f, 0.62f));
+        l.controls.add(b(KeyEvent.KEYCODE_Q, "L", 0.06f, 0.12f));
+        l.controls.add(b(KeyEvent.KEYCODE_W, "R", 0.94f, 0.12f));
+        l.controls.add(b(KeyEvent.KEYCODE_SHIFT_LEFT, "SHIFT", 0.06f, 0.30f));
+        l.controls.add(b(KeyEvent.KEYCODE_CTRL_LEFT, "CTRL", 0.06f, 0.44f));
+        l.controls.add(b(KeyEvent.KEYCODE_ALT_LEFT, "ALT", 0.14f, 0.30f));
         return l;
     }
 
