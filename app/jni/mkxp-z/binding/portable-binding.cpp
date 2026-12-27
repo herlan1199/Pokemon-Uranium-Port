@@ -86,9 +86,9 @@ RB_METHOD(portableDevice)
 {
 	RB_UNUSED_PARAM;
 #if defined(__IPHONEOS__)
-	return rb_str_new_cstr("iOS");
+	return rb_str_new2("iOS");
 #else
-	return rb_str_new_cstr(SDL_GetPlatform());
+	return rb_str_new2(SDL_GetPlatform());
 #endif
 }
 
@@ -127,13 +127,17 @@ void portableBindingInit()
 	int state = 0;
 	rb_protect(requireZlib, Qnil, &state);
 	if (state)
+#ifndef MKXPZ_LEGACY_RUBY
 		rb_set_errinfo(Qnil);
+#else
+		ruby_errinfo = Qnil;
+#endif
 
 	VALUE module = rb_define_module("Android");
 
 	rb_const_set(module, rb_intern("SDK_VERSION"), INT2NUM(0));
 	rb_const_set(module, rb_intern("PORTABLE"), Qtrue);
-	rb_const_set(module, rb_intern("PLATFORM"), rb_str_new_cstr(SDL_GetPlatform()));
+	rb_const_set(module, rb_intern("PLATFORM"), rb_str_new2(SDL_GetPlatform()));
 
 	_rb_define_module_function(module, "device", portableDevice);
 	_rb_define_module_function(module, "is_tablet?", portableFalse);
