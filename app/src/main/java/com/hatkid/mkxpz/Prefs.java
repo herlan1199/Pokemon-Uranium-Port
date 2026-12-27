@@ -145,6 +145,32 @@ public final class Prefs
         get(ctx).edit().putBoolean("gpu_fix", value).apply();
     }
 
+
+    public static String urclMode(Context ctx)
+    {
+        return get(ctx).getString("urcl_mode", "COMPATIBILITY");
+    }
+
+    public static void setUrclMode(Context ctx, String mode)
+    {
+        if (!"SAFE".equals(mode) && !"COMPATIBILITY".equals(mode) && !"ADVANCED".equals(mode))
+            mode = "COMPATIBILITY";
+        get(ctx).edit().putString("urcl_mode", mode).apply();
+    }
+
+    /** Runtime preference: AUTO, RUBY31 or RUBY187. */
+    public static String urclRuntime(Context ctx)
+    {
+        return get(ctx).getString("urcl_runtime", "AUTO");
+    }
+
+    public static void setUrclRuntime(Context ctx, String runtime)
+    {
+        if (!"AUTO".equals(runtime) && !"RUBY31".equals(runtime) && !"RUBY187".equals(runtime))
+            runtime = "AUTO";
+        get(ctx).edit().putString("urcl_runtime", runtime).apply();
+    }
+
     public static boolean showHidden(Context ctx)
     {
         return get(ctx).getBoolean("fm_show_hidden", false);

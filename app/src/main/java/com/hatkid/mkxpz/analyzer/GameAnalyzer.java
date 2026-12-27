@@ -31,7 +31,7 @@ import java.util.zip.Inflater;
  */
 public final class GameAnalyzer
 {
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
 
     /** Feature id -> regex searched in the scripts. */
     private static final Map<String, Pattern> FEATURES = new LinkedHashMap<>();
@@ -53,6 +53,10 @@ public final class GameAnalyzer
         FEATURES.put("font_default", Pattern.compile("Font\\.default_name\\s*=\\s*([^\\n]+)"));
         FEATURES.put("video", Pattern.compile("Graphics\\.play_movie|\\.ogv['\"]"));
         FEATURES.put("midi", Pattern.compile("\\.mid['\"]"));
+        FEATURES.put("legacy_encoding", Pattern.compile("Encoding::|force_encoding|encode\\s*\\("));
+        FEATURES.put("legacy_ruby_api", Pattern.compile("\\b(Fixnum|Bignum|taint|untaint|untrusted\\?|trust|untrust)\\b"));
+        FEATURES.put("legacy_win32", Pattern.compile("Win32API\\s*\\.new"));
+        FEATURES.put("legacy_parser", Pattern.compile("\\b(alias_method|class_eval|module_eval)\\b"));
     }
 
     private GameAnalyzer() {}
@@ -232,9 +236,13 @@ public final class GameAnalyzer
             if (feats.has("custom_resolution_dll"))
                 warnings.put("Uses a resolution DLL; mkxp-z resizes with Graphics.resize_screen instead");
             if (feats.has("external_dll") && !oneshot)
-                warnings.put("Calls Windows DLLs; those calls get safe dummy results on Android");
+                warnings.put("Calls Windows DLLs; only explicitly mapped Win32API functions are supported on Android");
             if (feats.has("registry"))
-                warnings.put("Reads the Windows registry; dummy values are returned");
+                warnings.put("Reads the Windows registry; Android has no Windows registry and needs a game-specific mapping");
+            if (feats.has("legacy_encoding"))
+                warnings.put("Uses explicit Ruby encoding APIs; verify binary strings and script encodings on device");
+            if (feats.has("legacy_ruby_api"))
+                warnings.put("Uses legacy Ruby methods; URCL compatibility prelude is enabled for RGSS1");
             if (feats.has("require"))
                 warnings.put("Loads external Ruby files with require");
             if (feats.has("video"))

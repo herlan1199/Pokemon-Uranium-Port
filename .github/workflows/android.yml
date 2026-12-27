@@ -52,7 +52,7 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y build-essential cmake autoconf automake libtool \
-            pkg-config bison xxd wget git unzip python3
+            pkg-config bison xxd wget git unzip python3 autotools-dev
 
       - name: Set up Ruby (host Ruby is needed to build Ruby)
         uses: ruby/setup-ruby@v1
@@ -84,7 +84,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: app/jni/build-${{ matrix.abi }}
-          key: native-${{ matrix.abi }}-${{ env.ANDROID_NDK_VERSION }}-${{ hashFiles('deps.json', 'app/jni/get_deps.sh', 'app/jni/Makefile') }}
+          key: native-${{ matrix.abi }}-${{ env.ANDROID_NDK_VERSION }}-${{ hashFiles('deps.json', 'app/jni/get_deps.sh', 'app/jni/Makefile', 'app/jni/build-ruby18.sh') }}
 
       - name: Download dependencies
         if: steps.cache-native.outputs.cache-hit != 'true'
@@ -95,6 +95,20 @@ jobs:
         if: steps.cache-native.outputs.cache-hit != 'true'
         working-directory: app/jni
         run: make ABI=${{ matrix.abi }}
+
+      - name: Build isolated Ruby 1.8.7 runtime (alongside Ruby 3.1)
+        if: steps.cache-native.outputs.cache-hit != 'true'
+        working-directory: app/jni
+        run: bash build-ruby18.sh
+
+      - name: Verify both Ruby runtimes are present
+        working-directory: app/jni
+        run: |
+          set -euo pipefail
+          test -s build-${{ matrix.abi }}/lib/libruby.so
+          test -s build-${{ matrix.abi }}/lib/libruby18.so
+          llvm-readelf -d build-${{ matrix.abi }}/lib/libruby.so | grep -q 'Library soname: \[libruby.so\]'
+          llvm-readelf -d build-${{ matrix.abi }}/lib/libruby18.so | grep -q 'Library soname: \[libruby18.so\]'
 
       - name: Check 16 KB ELF alignment (64-bit)
         if: matrix.abi == 'arm64-v8a' || matrix.abi == 'x86_64'
@@ -110,6 +124,13 @@ jobs:
             echo "$so: $align"
             [ "$align" = "0x4000" ] || [ "$align" = "0x10000" ] || { echo "::error::$so is not 16 KB aligned"; exit 1; }
           done
+
+      - name: Check Ruby 1.8.7 ELF alignment
+        working-directory: app/jni
+        run: |
+          align=$(llvm-readelf -lW build-${{ matrix.abi }}/lib/libruby18.so | awk '/LOAD/ {print $NF; exit}')
+          echo "libruby18.so: $align"
+          [ "$align" = "0x4000" ] || [ "$align" = "0x10000" ]
 
       - name: Upload native build
         uses: actions/upload-artifact@v4
@@ -196,6 +217,14 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Verify both engines are packaged and linked to their own Ruby ABI
+        run: |
+          APK=$(find app/build/outputs/apk/release -maxdepth 1 -name "*arm64-v8a*.apk" | head -1)
+          test -n "$APK"
+          mkdir -p /tmp/dual-ruby && unzip -q -o "$APK" 'lib/arm64-v8a/*.so' -d /tmp/dual-ruby
+          READELF="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" \
+            tools/verify-dual-ruby.sh /tmp/dual-ruby/lib/arm64-v8a
 
       - name: Check 16 KB alignment of packaged libraries
         run: |

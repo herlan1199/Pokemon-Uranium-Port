@@ -3,7 +3,10 @@ LOCAL_BUILD_PATH := $(call my-dir)/build-$(TARGET_ARCH_ABI)
 
 include $(CLEAR_VARS)
 
-LOCAL_MODULE := mkxp-z
+MKXPZ_ENGINE_MODULE ?= mkxp-z
+MKXPZ_ENGINE_RUBY ?= ruby
+MKXPZ_ENGINE_LEGACY ?= 0
+LOCAL_MODULE := $(MKXPZ_ENGINE_MODULE)
 
 LOCAL_CPPFLAGS := \
 	-DGLES2_HEADER \
@@ -16,7 +19,7 @@ LOCAL_CPPFLAGS := \
 	-Wno-undefined-var-template \
 	-Wno-uninitialized
 
-ifeq ($(MKXPZ_RUBY18),1)
+ifeq ($(MKXPZ_ENGINE_LEGACY),1)
 LOCAL_CPPFLAGS += -DMKXPZ_LEGACY_RUBY
 endif
 
@@ -113,7 +116,7 @@ LOCAL_SRC_FILES := \
 	$(LOCAL_PATH)/binding/miniffi-binding.cpp \
 	$(LOCAL_PATH)/binding/module_rpg.cpp
 
-LOCAL_SHARED_LIBRARIES := SDL2 SDL2_ttf SDL2_image SDL2_sound openal ruby
+LOCAL_SHARED_LIBRARIES := SDL2 SDL2_ttf SDL2_image SDL2_sound openal $(MKXPZ_ENGINE_RUBY)
 
 LOCAL_STATIC_LIBRARIES := libogg libvorbis libtheora physfs pixman uchardet libiconv openssl
 

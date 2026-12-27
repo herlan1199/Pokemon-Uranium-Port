@@ -1,3 +1,9 @@
+# URCL RGSS Player for Android
+
+This fork evolves the Android mkxp-z port toward a universal RPG Maker XP/VX/VX Ace player. It targets ARM64-v8a and Android 7.0+, uses a Jetpack Compose launcher, and includes URCL runtime selection, compatibility diagnostics, an optional Ruby 1.8.7 native engine built alongside Ruby 3.1, a conservative Ruby 1.8 prelude, and a Win32API compatibility patch.
+
+See [URCL-ARCHITECTURE.md](URCL-ARCHITECTURE.md) for the dual-engine architecture, implementation status, and verification requirements. Each game process loads either the Ruby 3.1 engine or the separately linked Ruby 1.8.7 engine, never both together.
+
 <p align="center">
   <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="mkxp-z">
 </p>

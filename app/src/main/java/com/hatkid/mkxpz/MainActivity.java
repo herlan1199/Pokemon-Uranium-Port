@@ -53,6 +53,7 @@ public class MainActivity extends SDLActivity
     public static final String EXTRA_RGSS = "mkxpz.rgss";
     public static final String EXTRA_SCRIPTS = "mkxpz.scripts";
     public static final String EXTRA_ONESHOT = "mkxpz.oneshot";
+    public static final String EXTRA_URCL_MODE = "mkxpz.urcl_mode";
     public static final String ACTION_OPEN_JOURNAL = "com.hatkid.mkxpz.OPEN_JOURNAL";
 
     private static final String TAG = "mkxp-z[Activity]";
@@ -62,6 +63,7 @@ public class MainActivity extends SDLActivity
     private static String OBB_MAIN_FILENAME;
     private static String CONFIG_PATH;
     private static boolean DEBUG = false;
+    private static boolean USE_RUBY187_ENGINE = false;
 
     protected boolean mStarted = false;
 
@@ -123,6 +125,16 @@ public class MainActivity extends SDLActivity
             runSDLThread();
         }
     };
+
+    /** Load exactly one mkxp-z engine per game process. Ruby ABIs are never mixed. */
+    @Override
+    protected String[] getLibraries()
+    {
+        if (USE_RUBY187_ENGINE) {
+            return new String[] { "SDL2", "SDL2_image", "SDL2_ttf", "SDL2_sound", "openal", "ruby18", "mkxp-z-ruby18" };
+        }
+        return new String[] { "SDL2", "SDL2_image", "SDL2_ttf", "SDL2_sound", "openal", "ruby", "mkxp-z" };
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -210,6 +222,7 @@ public class MainActivity extends SDLActivity
         if (path == null)
             path = AppPaths.traditional().getAbsolutePath();
         GAME_PATH = path;
+        USE_RUBY187_ENGINE = false;
 
         String title = intent == null ? null : intent.getStringExtra(EXTRA_GAME_TITLE);
         mGameTitle = title == null ? new File(path).getName() : title;
@@ -257,6 +270,40 @@ public class MainActivity extends SDLActivity
                 conf.put("windowTitle", title);
             }
             JSONArray preload = new JSONArray();
+            // URCL 2.0 chooses one of two independently linked native engines.
+            String urclMode = intent == null ? Prefs.urclMode(this)
+                : intent.getStringExtra(EXTRA_URCL_MODE);
+            if (urclMode == null || urclMode.isEmpty()) urclMode = Prefs.urclMode(this);
+
+            String runtimePreference = Prefs.urclRuntime(this);
+            boolean nativeRuby18Available = new File(getApplicationInfo().nativeLibraryDir, "libruby18.so").isFile()
+                && new File(getApplicationInfo().nativeLibraryDir, "libmkxp-z-ruby18.so").isFile();
+            boolean severeLegacySignals = false;
+            if (mAnalysis != null) {
+                JSONArray warnings = mAnalysis.optJSONArray("warnings");
+                if (warnings != null) {
+                    for (int n = 0; n < warnings.length(); n++) {
+                        String warning = warnings.optString(n, "").toLowerCase(Locale.ROOT);
+                        if (warning.contains("explicit ruby encoding"))
+                            severeLegacySignals = true;
+                    }
+                }
+            }
+            boolean requestRuby18 = "RUBY187".equals(runtimePreference)
+                || ("AUTO".equals(runtimePreference) && rgss == 1 && severeLegacySignals);
+            USE_RUBY187_ENGINE = requestRuby18 && nativeRuby18Available;
+            String urclProfile = USE_RUBY187_ENGINE ? "R18_NATIVE" : (rgss == 1 ? "R3_R18_COMPAT" : "R3");
+            if (requestRuby18 && !nativeRuby18Available)
+                Log.w(TAG, "Ruby 1.8.7 native engine requested but not packaged; falling back to Ruby 3.1 compatibility.");
+            conf.put("urclVersion", 2);
+            conf.put("urclRuntimeProfile", urclProfile);
+            conf.put("urclNativeEngine", USE_RUBY187_ENGINE ? "mkxp-z-ruby18" : "mkxp-z");
+            conf.put("urclScriptRepairMode", urclMode);
+            conf.put("urclWin32Bridge", "ANDROID_SHIM");
+            if (!USE_RUBY187_ENGINE && rgss == 1 && !"SAFE".equals(urclMode)) {
+                File compat = extractAsset("urcl/ruby18_compat.rb", "urcl_ruby18_compat.rb");
+                if (compat != null) preload.put(compat.getAbsolutePath());
+            }
             // Real fullscreen: hides status and navigation bars (immersive)
             conf.put("fullscreen", true);
             // Mobile GPU drivers often need these to draw tilemaps/text right
@@ -280,6 +327,13 @@ public class MainActivity extends SDLActivity
                 conf.put("fixedFramerate", 60);
                 conf.put("frameSkip", false);
                 conf.put("smoothScaling", false);
+            }
+            if ("ADVANCED".equals(urclMode) && mAnalysis != null) {
+                JSONArray diagnostics = mAnalysis.optJSONArray("warnings");
+                if (diagnostics != null) {
+                    for (int n = 0; n < diagnostics.length(); n++)
+                        Log.w(TAG, "URCL diagnostic: " + diagnostics.optString(n));
+                }
             }
             if (mAnalysis != null && GameAnalyzer.contains(mAnalysis.optJSONArray("patches"), "win32api")) {
                 File script = extractAsset("patches/win32api.rb", "patch_win32api.rb");
