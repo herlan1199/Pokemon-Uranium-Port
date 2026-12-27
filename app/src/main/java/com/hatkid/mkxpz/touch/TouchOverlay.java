@@ -263,9 +263,9 @@ public class TouchOverlay extends FrameLayout
     {
         float dx = x - px(c), dy = y - py(c);
         float dead = radius(c) * 0.2f;
-        float k = (float) Math.min(1.0, radius(c) * 0.6f / Math.max(1.0, Math.hypot(dx, dy)));
-        c.knobX = dx * k;
-        c.knobY = dy * k;
+        float knobScale = (float) Math.min(1.0, radius(c) * 0.6f / Math.max(1.0, Math.hypot(dx, dy)));
+        c.knobX = dx * knobScale;
+        c.knobY = dy * knobScale;
         invalidate();
         java.util.ArrayList<Integer> want = new java.util.ArrayList<>();
         if (Math.hypot(dx, dy) > dead) {
