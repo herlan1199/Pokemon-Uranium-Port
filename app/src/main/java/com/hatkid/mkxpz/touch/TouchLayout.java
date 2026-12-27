@@ -117,11 +117,12 @@ public class TouchLayout
     {
         TouchLayout l = new TouchLayout();
         l.controls.add(new TouchControl(TouchControl.DPAD, 0, "", 0.13f, 0.68f, 150));
-        // Pokemon Uranium: joystick + 4 botones
-        l.controls.add(b(KeyEvent.KEYCODE_C, "A", 0.91f, 0.64f));                  // interactuar
-        l.controls.add(b(KeyEvent.KEYCODE_BUTTON_B, "B", 0.81f, 0.80f));           // toque: atras; mantener: correr
-        l.controls.add(b(KeyEvent.KEYCODE_X, "MENU", 0.94f, 0.14f));               // menu de pausa
-        l.controls.add(b(KeyEvent.KEYCODE_F5, "ITEM", 0.80f, 0.56f));              // objeto fijado
+        // Pokemon Uranium controls: B interacts, X cancels, A runs.
+        l.controls.add(b(KeyEvent.KEYCODE_C, "B", 0.91f, 0.64f));
+        l.controls.add(b(KeyEvent.KEYCODE_X, "X", 0.81f, 0.80f));
+        l.controls.add(b(KeyEvent.KEYCODE_Z, "A", 0.91f, 0.82f));
+        l.controls.add(b(KeyEvent.KEYCODE_F5, "ITEM", 0.80f, 0.56f));
+        l.controls.add(b(KeyEvent.KEYCODE_ESCAPE, "MENU", 0.94f, 0.14f));
         return l;
     }
 

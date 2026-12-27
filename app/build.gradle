@@ -27,7 +27,7 @@ android {
 
         externalNativeBuild {
             ndkBuild {
-                arguments '-j' + Runtime.runtime.availableProcessors()
+                arguments '-j' + Runtime.runtime.availableProcessors(), 'MKXPZ_RUBY18=1'
             }
         }
     }

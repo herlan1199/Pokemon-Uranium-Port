@@ -154,6 +154,7 @@ public class MainActivity extends SDLActivity
         gpadConfig.opacity = Prefs.gamepadOpacity(this);
         gpadConfig.scale = Prefs.gamepadScale(this);
         gpadConfig.diagonalMovement = Prefs.gamepadDiagonal(this);
+        gpadConfig.pokemonUraniumControls = !mIsOneShot;
         if (mIsOneShot) {
             gpadConfig.labels.put(gpadConfig.keycodeC, "OK");
             gpadConfig.labels.put(gpadConfig.keycodeB, "BACK");

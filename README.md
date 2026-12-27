@@ -160,6 +160,11 @@ Each game saves its own layout. OneShot trae todos sus botones
 (`OK`, `BACK`, `RUN`, `MENU`, `ITEMS`, `DESEL`, `FAST`, `KEYS`). Con mando o teclado
 físico los controles se ocultan solos.
 
+Pokémon Uranium usa este mapa predeterminado: joystick para movimiento; **B** para
+interactuar; **X** para cancelar/volver; **A** para correr; **R1/F5** para usar el
+objeto seleccionado; **Escape** para abrir la pausa. Restablece los controles
+táctiles desde el editor para aplicar el mapa a una distribución ya guardada.
+
 ### In-Game Menu
 
 Use the ☰ button in the top-left corner or the *Back* gesture/button to continue, show/hifrom

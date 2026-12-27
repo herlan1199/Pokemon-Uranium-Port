@@ -18,6 +18,9 @@ public class GamepadConfig
     // Whether use diagonal (8-way) movement on D-Pad (default: false)
     public Boolean diagonalMovement = false;
 
+    /** Map physical controller buttons to Pokemon Uranium's controls. */
+    public boolean pokemonUraniumControls;
+
     /** Optional custom labels (keycode -> text), e.g. "OK" for C in OneShot */
     public final Map<Integer, String> labels = new HashMap<>();
 

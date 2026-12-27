@@ -199,6 +199,22 @@ public class Gamepad
             return false;
 
         int keycode = evt.getKeyCode();
+        if (mGamepadConfig.pokemonUraniumControls) {
+            switch (keycode) {
+                case KeyEvent.KEYCODE_BUTTON_B:
+                    keycode = KeyEvent.KEYCODE_C;
+                    break;
+                case KeyEvent.KEYCODE_BUTTON_X:
+                    keycode = KeyEvent.KEYCODE_X;
+                    break;
+                case KeyEvent.KEYCODE_BUTTON_A:
+                    keycode = KeyEvent.KEYCODE_Z;
+                    break;
+                case KeyEvent.KEYCODE_BUTTON_R1:
+                    keycode = KeyEvent.KEYCODE_F5;
+                    break;
+            }
+        }
 
         switch (evt.getAction())
         {

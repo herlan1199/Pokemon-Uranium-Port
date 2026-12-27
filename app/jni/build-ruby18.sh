@@ -2,13 +2,36 @@
 # Sustituye libruby.so (3.1) por Ruby 1.8.7 + zlib, ARM64.
 set -euo pipefail
 cd "$(dirname "$0")"
-B="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+
+if [ -n "${ANDROID_NDK_HOME:-}" ]; then
+  NDK="$ANDROID_NDK_HOME"
+elif [ -n "${ANDROID_HOME:-}" ]; then
+  NDK=$(ls -d "$ANDROID_HOME"/ndk/* 2>/dev/null | sort -V | tail -1)
+else
+  echo "ANDROID_NDK_HOME o ANDROID_HOME deben apuntar al Android NDK" >&2
+  exit 1
+fi
+
+B="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+if [ ! -x "$B/aarch64-linux-android24-clang" ]; then
+  echo "NDK Linux ARM64 no encontrado en $B" >&2
+  exit 1
+fi
 CC="$B/aarch64-linux-android24-clang"
 OUT="$PWD/build-arm64-v8a"
-curl -fsSLO https://cache.ruby-lang.org/pub/ruby/1.8/ruby-1.8.7-p374.tar.gz
-tar xzf ruby-1.8.7-p374.tar.gz
+mkdir -p "$OUT/lib" "$OUT/include"
+
+if [ ! -f ruby-1.8.7-p374.tar.gz ]; then
+  curl -fsSLO https://cache.ruby-lang.org/pub/ruby/1.8/ruby-1.8.7-p374.tar.gz
+fi
+if [ ! -d ruby-1.8.7-p374 ]; then
+  tar xzf ruby-1.8.7-p374.tar.gz
+fi
 cd ruby-1.8.7-p374
-cp /usr/share/misc/config.{sub,guess} .
+
+if [ -f /usr/share/misc/config.sub ]; then
+  cp /usr/share/misc/config.{sub,guess} .
+fi
 CF="-O2 -fPIC -std=gnu89 -fno-strict-aliasing -fcommon -Wno-error=implicit-function-declaration -Wno-error=int-conversion"
 CC="$CC" AR="$B/llvm-ar" RANLIB="$B/llvm-ranlib" CFLAGS="$CF" \
 ac_cv_func_getpgrp_void=yes ac_cv_func_setpgrp_void=yes \
