@@ -28,7 +28,10 @@ public final class UrclSmartExtraction {
         if (archive == null) return false;
         String digest = sha256(archive);
         File manifestFile = new File(gameDir, MANIFEST);
-        if (isCurrent(gameDir, manifestFile, digest)) return false;
+        if (isCurrent(gameDir, manifestFile, digest)) {
+            removeArchive(archive); // ya extraido: solo se usan los archivos sueltos
+            return false;
+        }
 
         RgssArchive index = RgssArchive.open(archive);
         if (index.version != 1) throw new IOException("URCL: versión RGSSAD " + index.version + " no compatible todavía");
@@ -79,12 +82,20 @@ public final class UrclSmartExtraction {
             manifest.put("archiveLength", archive.length()); manifest.put("archiveModified", archive.lastModified());
             manifest.put("version", index.version); manifest.put("files", names);
             commit(gameDir, stage, manifestFile, manifest);
+            deleteTree(stage);
+            removeArchive(archive); // solo tras extraer y colocar todo sin errores
         } catch (Exception e) {
             deleteTree(stage);
             if (e instanceof IOException) throw (IOException)e;
             throw new IOException("URCL: fallo extrayendo RGSSAD", e);
         }
         return true;
+    }
+
+    /** Borra la copia del RGSSAD que esta dentro del juego importado. */
+    private static void removeArchive(File archive) throws IOException {
+        if (archive.exists() && !archive.delete())
+            throw new IOException("URCL: no se pudo borrar " + archive.getName());
     }
 
     private static File findArchive(File dir) {

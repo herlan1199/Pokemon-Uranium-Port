@@ -122,17 +122,33 @@ public class LauncherActivity extends Activity
         content.setOrientation(LinearLayout.VERTICAL);
 
         LinearLayout bar = Ui.toolbar(this);
-        View menu = Ui.iconButton(this, R.drawable.ic_menu, getString(R.string.menu));
-        menu.setOnClickListener(v -> mDrawer.toggle());
-        bar.addView(menu);
-        bar.addView(Ui.toolbarTitle(this, getString(R.string.app_name)));
-        View add = Ui.iconButton(this, R.drawable.ic_add, getString(R.string.add_game));
-        add.setOnClickListener(v -> showAddDialog());
-        bar.addView(add);
+        // Cabecera: icono, nombre y version
+        ImageView logo = new ImageView(this);
+        logo.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
+        bar.addView(logo, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
+        LinearLayout name = new LinearLayout(this);
+        name.setOrientation(LinearLayout.VERTICAL);
+        name.setPadding(Ui.dp(this, 14), 0, 0, 0);
+        name.addView(Ui.text(this, getString(R.string.app_name), 20, Ui.COLOR_TEXT));
+        String version = "";
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) {}
+        name.addView(Ui.text(this, version, 13, Ui.COLOR_TEXT_DIM));
+        bar.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         View files = Ui.iconButton(this, R.drawable.ic_folder, getString(R.string.file_manager));
         files.setOnClickListener(v -> openFileManager(null));
         bar.addView(files);
+        View menu = Ui.iconButton(this, R.drawable.ic_menu, getString(R.string.menu));
+        menu.setOnClickListener(v -> mDrawer.toggle());
+        bar.addView(menu);
+        View add = Ui.iconButton(this, R.drawable.ic_add, getString(R.string.add_game));
+        add.setOnClickListener(v -> showAddDialog());
+        bar.addView(add);
         content.addView(bar);
+        View line = new View(this);
+        line.setBackgroundColor(0x33FFFFFF);
+        content.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 1)));
 
         // Permission card for the traditional folder
         mPermissionCard = new LinearLayout(this);
@@ -255,13 +271,16 @@ public class LauncherActivity extends Activity
             TextView t = Ui.text(LauncherActivity.this, g.title, 17, Ui.COLOR_TEXT);
             t.setSingleLine(true);
             texts.addView(t);
-            String src = g.source == GameInfo.Source.TRADITIONAL
-                ? getString(R.string.source_traditional) : getString(R.string.source_internal);
-            String sub = g.incomplete ? getString(R.string.import_incomplete) : g.description() + " · " + src;
+            String sub = g.incomplete ? getString(R.string.import_incomplete) : g.description() + " · Ruby 1.8";
             TextView st = Ui.text(LauncherActivity.this, sub, 13,
                 g.incomplete ? 0xFFFF8A65 : Ui.COLOR_TEXT_DIM);
             texts.addView(st);
             row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView more = Ui.text(LauncherActivity.this, "\u22EE", 24, Ui.COLOR_TEXT_DIM);
+            more.setGravity(Gravity.CENTER);
+            more.setOnClickListener(v -> showGameMenu(g));
+            more.setFocusable(false); // la fila sigue abriendo el juego
+            row.addView(more, new LinearLayout.LayoutParams(Ui.dp(LauncherActivity.this, 48), Ui.dp(LauncherActivity.this, 48)));
             return row;
         }
     }
@@ -638,6 +657,12 @@ public class LauncherActivity extends Activity
         actions.add(() -> launch(g));
         labels.add(getString(R.string.open_in_file_manager));
         actions.add(() -> openFileManager(g.dir));
+        labels.add("Parches (arreglar errores)");
+        actions.add(() -> {
+            java.io.File dir = new java.io.File(g.dir, "Parches");
+            dir.mkdirs();
+            openFileManager(dir);
+        });
         labels.add(getString(R.string.game_analysis));
         actions.add(() -> showAnalysis(g, false));
         if (g.source == GameInfo.Source.TRADITIONAL) {

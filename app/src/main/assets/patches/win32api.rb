@@ -40,46 +40,7 @@ class Win32API
         buf[0, 256] = states.pack("C*")
       end
       1
-    when "FindWindow", "FindWindowA", "FindWindowEx", "GetActiveWindow", "GetForegroundWindow", "GetDesktopWindow", "GetModuleHandle", "GetModuleHandleA" then 1
-    when "IsWindow", "IsWindowVisible", "IsWindowEnabled" then 1
-    when "SetWindowPos", "MoveWindow", "ShowWindow", "SetForegroundWindow", "SetActiveWindow", "SetCursorPos" then 1
-    when "GetWindowText", "GetWindowTextA", "GetWindowTextW"
-      buf = a[1]
-      text = (System.window_title rescue "").to_s
-      if buf.is_a?(String)
-        n = [a[2].to_i - 1, 0].max
-        part = text.respond_to?(:byteslice) ? text.byteslice(0, n) : text[0, n]
-        buf[0, part.bytesize] = part
-        part.bytesize
-      else
-        0
-      end
-    when "SetWindowText", "SetWindowTextA", "SetWindowTextW" then 1
-    when "GetVersion" then 0x000A0000
-    when "GetCurrentDirectory", "GetCurrentDirectoryA"
-      buf = a[1]
-      path = Dir.pwd.to_s
-      if buf.is_a?(String)
-        n = [a[0].to_i - 1, 0].max
-        part = path.respond_to?(:byteslice) ? path.byteslice(0, n) : path[0, n]
-        buf[0, part.bytesize] = part
-        part.bytesize
-      else
-        path.bytesize
-      end
-    when "GetTempPath", "GetTempPathA"
-      buf = a[1]
-      path = (ENV["TMPDIR"] || "/data/local/tmp/").to_s
-      path += "/" unless path.end_with?("/")
-      if buf.is_a?(String)
-        n = [a[0].to_i - 1, 0].max
-        part = path.respond_to?(:byteslice) ? path.byteslice(0, n) : path[0, n]
-        buf[0, part.bytesize] = part
-        part.bytesize
-      else
-        path.bytesize
-      end
-    when "GetSystemDirectory", "GetSystemDirectoryA", "GetWindowsDirectory", "GetWindowsDirectoryA" then 0
+    when "FindWindow", "FindWindowA", "FindWindowEx", "GetActiveWindow", "GetForegroundWindow", "GetDesktopWindow" then 1
     when "GetSystemMetrics"
       case a[0].to_i
       when 0 then Graphics.width
@@ -153,6 +114,19 @@ module Graphics
         Win32API::NATIVE_UPDATE.call
         android_input_update(*args)
       end
+    end
+  end
+end
+
+# Uranium (pbSafeLoad) borra los archivos sueltos de Data/ cuando existe
+# Uranium.rgssad. En Android son los datos extraidos (incluido Constants.rxdata,
+# que define PBItems), asi que no se permite borrarlos.
+class << File
+  unless method_defined?(:android_delete)
+    alias_method :android_delete, :delete
+    def delete(*paths)
+      rest = paths.reject { |p| p.to_s =~ /\A(\.[\/\\])?Data[\/\\]/i }
+      rest.empty? ? 0 : android_delete(*rest)
     end
   end
 end
