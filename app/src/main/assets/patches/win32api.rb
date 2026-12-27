@@ -3,6 +3,10 @@
 # PC games call Windows DLL functions through Win32API. Those don't exist on
 # Android, so this stub answers the common ones and returns 0 for the rest.
 class Win32API
+  # Se guardan los metodos del motor ANTES de que el juego los reemplace:
+  # Uranium redefine Input.update e Input.pressex? en sus scripts.
+  NATIVE_UPDATE = Input.method(:update) unless defined?(NATIVE_UPDATE)
+  NATIVE_PRESSEX = Input.method(:pressex?) unless defined?(NATIVE_PRESSEX)
   INI_CACHE = {}
 
   def initialize(dll, func, *_args)
@@ -26,8 +30,16 @@ class Win32API
         val.bytesize
       end
     when "WritePrivateProfileString", "WritePrivateProfileStringA" then 1
-    when "GetAsyncKeyState", "GetKeyState" then 0
-    when "GetKeyboardState" then 1
+    when "GetAsyncKeyState", "GetKeyState"
+      # -127 = 0xFF81: activa los bits 0x80 y 0x8000 que comprueban los juegos
+      Win32API.key_down?(a[0].to_i) ? -127 : 0
+    when "GetKeyboardState"
+      buf = a[0]
+      if buf.is_a?(String)
+        states = (0..255).map { |vk| Win32API.key_down?(vk) ? 0x80 : 0 }
+        buf[0, 256] = states.pack("C*")
+      end
+      1
     when "FindWindow", "FindWindowA", "FindWindowEx", "GetActiveWindow", "GetForegroundWindow", "GetDesktopWindow" then 1
     when "GetSystemMetrics"
       case a[0].to_i
@@ -60,6 +72,15 @@ class Win32API
   end
   alias Call call
 
+  # Shift, Ctrl y Alt genericos: se consultan como izquierda o derecha
+  SIDED_KEYS = { 0x10 => [0xA0, 0xA1], 0x11 => [0xA2, 0xA3], 0x12 => [0xA4, 0xA5] }
+
+  def self.key_down?(vk)
+    (SIDED_KEYS[vk] || [vk]).any? { |k| NATIVE_PRESSEX.call(k) }
+  rescue StandardError
+    false
+  end
+
   def self.ini_value(file, section, key)
     path = file.empty? ? "Game.ini" : file.sub(/^\.[\\\/]/, "")
     INI_CACHE[path] ||= begin
@@ -80,5 +101,19 @@ class Win32API
       {}
     end
     (INI_CACHE[path][section.downcase] || {})[key.downcase]
+  end
+end
+
+# El Input.update del motor es quien lee las teclas; el juego ya no lo llama,
+# asi que se ejecuta una vez por cada fotograma.
+module Graphics
+  class << self
+    unless method_defined?(:android_input_update)
+      alias_method :android_input_update, :update
+      def update(*args)
+        Win32API::NATIVE_UPDATE.call
+        android_input_update(*args)
+      end
+    end
   end
 end
