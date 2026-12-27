@@ -176,20 +176,11 @@ public class TouchOverlay extends FrameLayout
         textP.setAlpha(Math.min(255, alpha + 60));
 
         if (TouchControl.DPAD.equals(c.type)) {
-            float w = r * 0.36f;
-            // cross
-            rect.set(cx - w, cy - r, cx + w, cy + r);
-            cv.drawRoundRect(rect, w * 0.4f, w * 0.4f, fill);
-            cv.drawRoundRect(rect, w * 0.4f, w * 0.4f, stroke);
-            rect.set(cx - r, cy - w, cx + r, cy + w);
-            cv.drawRoundRect(rect, w * 0.4f, w * 0.4f, fill);
-            cv.drawRoundRect(rect, w * 0.4f, w * 0.4f, stroke);
-            textP.setTextSize(w * 0.9f);
-            float o = r * 0.72f;
-            cv.drawText("▲", cx, cy - o + w * 0.3f, textP);
-            cv.drawText("▼", cx, cy + o + w * 0.3f, textP);
-            cv.drawText("◀", cx - o, cy + w * 0.3f, textP);
-            cv.drawText("▶", cx + o, cy + w * 0.3f, textP);
+            // joystick: base circular y palanca
+            cv.drawCircle(cx, cy, r, fill);
+            cv.drawCircle(cx, cy, r, stroke);
+            cv.drawCircle(cx + c.knobX, cy + c.knobY, r * 0.42f, fill);
+            cv.drawCircle(cx + c.knobX, cy + c.knobY, r * 0.42f, stroke);
             return;
         }
         if (TouchControl.MOUSE.equals(c.type) && layout.mouseMode)
@@ -224,6 +215,12 @@ public class TouchOverlay extends FrameLayout
             return;
         }
         c.pressed = true;
+        if (c.key == KeyEvent.KEYCODE_BUTTON_B) {
+            c.downAt = android.os.SystemClock.uptimeMillis();
+            keyDown(KeyEvent.KEYCODE_Z); // mantener = correr
+            invalidate();
+            return;
+        }
         if (c.toggle) {
             c.latched = !c.latched;
             if (c.latched) keyDown(c.key); else keyUp(c.key);
@@ -246,6 +243,14 @@ public class TouchOverlay extends FrameLayout
                     keyUp(k);
             dpadKeys.remove(pointerId);
             c.pressed = false;
+            c.knobX = c.knobY = 0;
+        } else if (c.key == KeyEvent.KEYCODE_BUTTON_B) {
+            c.pressed = false;
+            keyUp(KeyEvent.KEYCODE_Z);
+            if (android.os.SystemClock.uptimeMillis() - c.downAt < 250) { // toque = atras
+                keyDown(KeyEvent.KEYCODE_X);
+                postDelayed(() -> keyUp(KeyEvent.KEYCODE_X), 120);
+            }
         } else {
             c.pressed = false;
             if (!c.toggle && !TouchControl.MOUSE.equals(c.type))
@@ -258,6 +263,10 @@ public class TouchOverlay extends FrameLayout
     {
         float dx = x - px(c), dy = y - py(c);
         float dead = radius(c) * 0.2f;
+        float k = (float) Math.min(1.0, radius(c) * 0.6f / Math.max(1.0, Math.hypot(dx, dy)));
+        c.knobX = dx * k;
+        c.knobY = dy * k;
+        invalidate();
         java.util.ArrayList<Integer> want = new java.util.ArrayList<>();
         if (Math.hypot(dx, dy) > dead) {
             double ang = Math.toDegrees(Math.atan2(dy, dx)); // 0 = right, 90 = down
