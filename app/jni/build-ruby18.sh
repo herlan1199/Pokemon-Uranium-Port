@@ -1,10 +1,12 @@
 #!/bin/bash
-# Sustituye libruby.so (3.1) por Ruby 1.8.7 + zlib, ARM64.
+# Compila Ruby 1.8.7 + zlib para Android ARM64.
 set -euo pipefail
 cd "$(dirname "$0")"
 B="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
 CC="$B/aarch64-linux-android24-clang"
 OUT="$PWD/build-arm64-v8a"
+mkdir -p "$OUT/lib"
+rm -rf ruby-1.8.7-p374
 curl -fsSLO https://cache.ruby-lang.org/pub/ruby/1.8/ruby-1.8.7-p374.tar.gz
 tar xzf ruby-1.8.7-p374.tar.gz
 cd ruby-1.8.7-p374

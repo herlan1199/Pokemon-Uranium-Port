@@ -167,19 +167,6 @@ OPENAL_CONFIGURE_ARGS := \
 	-DALSOFT_INSTALL_EXAMPLES=OFF \
 	-DALSOFT_INSTALL_UTILS=OFF
 
-# Ruby configure arguments to build
-RUBY_CONFIGURE_ARGS := \
-	--prefix="$(RUBY_PREFIX)" \
-	--with-openssl-dir="$(RUBY_PREFIX)" \
-	--enable-shared \
-	--enable-static \
-	--enable-install-static-library \
-	--disable-install-doc \
-	--disable-rubygems \
-	--with-static-linked-ext \
-	--with-out-ext=readline,dbm,gdbm,win32,win32ole,fiddle \
-	--without-gmp
-
 CONFIGURE := $(CONFIGURE_ENV) ./configure $(CONFIGURE_ARGS)
 CMAKE     := $(CONFIGURE_ENV) cmake .. $(CMAKE_ARGS)
 
@@ -245,21 +232,9 @@ openssl/Makefile: openssl/Configure
 	no-shared no-tests no-docs no-apps -D__ANDROID_API__=$(API) \
 	--prefix="$(BUILD_PREFIX)" --libdir=lib --openssldir="$(BUILD_PREFIX)"
 
-# -------------------- Ruby --------------------
-ruby: init openssl $(LIBDIR)/libruby.so
-
-# LIBRUBY_SONAME: Android only packages "libruby.so", so the SONAME must not
-# carry a version suffix (Ruby would use libruby.so.3.1).
-$(LIBDIR)/libruby.so: ruby/Makefile
-	cd ruby; make -j$(NPROC) LIBRUBY_SONAME=libruby.so; make install LIBRUBY_SONAME=libruby.so
-
-ruby/Makefile: ruby/configure
-	cd ruby; DLDFLAGS="-Wl,-soname,libruby.so $(PAGE_LDFLAGS)" LIBS="-latomic" \
-	$(CONFIGURE) $(RUBY_CONFIGURE_ARGS)
-
-ruby/configure: ruby/configure.ac
-	cd ruby; autoreconf -i
-
+# -------------------- Ruby 1.8.7 --------------------
+ruby: init
+	bash build-ruby18.sh
 
 init:
 	@mkdir -p $(LIBDIR) $(INCDIR)
@@ -277,7 +252,7 @@ clean-openssl:
 	-cd openssl; make clean; rm Makefile
 
 clean-ruby:
-	-cd ruby; make clean; rm Makefile; rm configure
+	-rm -rf ruby-1.8.7-p374*
 
 clean: clean-pixman clean-iconv clean-openal clean-openssl clean-ruby
 

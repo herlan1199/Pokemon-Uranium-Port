@@ -71,13 +71,6 @@
       "repo": "https://github.com/openssl/openssl",
       "match": "^openssl-3\\.5\\.\\d+$",
       "note": "3.5 is the LTS branch"
-    },
-    "ruby": {
-      "version": "mkxp-z-3.1.7",
-      "repo": "https://github.com/mkxp-z/ruby",
-      "refs": "heads",
-      "match": "^mkxp-z-3\\.1\\.\\d+$",
-      "note": "mkxp-z's patched Ruby"
     }
   },
   "android": {
@@ -94,8 +87,6 @@
     "jdk": "21"
   },
   "tools": {
-    "hostRuby": "3.1",
-    "_note": "Ruby used on the build machine to cross-compile Ruby (same minor as native.ruby)",
     "androidCmdlineTools": "13114758",
     "_cmdlineNote": "commandlinetools-<os>-<n>_latest.zip from dl.google.com (only used by the Docker/local build)"
   }

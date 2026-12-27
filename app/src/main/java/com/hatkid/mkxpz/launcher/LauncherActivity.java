@@ -77,6 +77,12 @@ public class LauncherActivity extends Activity
     {
         super.onCreate(savedInstanceState);
         buildUi();
+        // Llamada desde el menú: abrir directamente el selector
+        String pick = getIntent().getStringExtra("pick");
+        mReturnAfterImport = pick != null;
+        if (savedInstanceState == null && pick != null) {
+            if (pick.equals("zip")) pickZip(); else pickFolder();
+        }
         mBack = new BackHandler(this, () -> {
             if (mDrawer.isOpen()) {
                 mDrawer.close();
@@ -88,6 +94,8 @@ public class LauncherActivity extends Activity
         if (Storage.hasAccess(this))
             AppPaths.ensure(AppPaths.traditional());
     }
+
+    private boolean mReturnAfterImport;
 
     @Override
     protected void onResume()
@@ -427,8 +435,11 @@ public class LauncherActivity extends Activity
             return;
         }
 
-        if (resultCode != RESULT_OK || data == null || data.getData() == null)
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+            if (mReturnAfterImport)
+                finish();
             return;
+        }
         Uri uri = data.getData();
 
         if (requestCode == REQ_IMPORT_TREE && Build.VERSION.SDK_INT >= 21) {
@@ -580,6 +591,8 @@ public class LauncherActivity extends Activity
                         .show();
                 } else {
                     Toast.makeText(this, R.string.import_done, Toast.LENGTH_SHORT).show();
+                    if (mReturnAfterImport)
+                        finish();
                 }
                 refresh();
             });

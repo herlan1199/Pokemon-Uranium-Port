@@ -261,54 +261,30 @@ public class MainActivity extends SDLActivity
             conf.put("fullscreen", true);
             // Mobile GPU drivers often need these to draw tilemaps/text right
             conf.put("subImageFix", Prefs.gpuFix(this));
-            if (!mIsOneShot) {
-                // Pokémon Uranium profile: stable 40 FPS target, no VSync pacing.
-                conf.put("fixedFramerate", 40);
-                conf.put("vsync", false);
-                conf.put("syncToRefreshrate", false);
-                conf.put("frameSkip", false);
-                conf.put("gameFolder", GAME_PATH);
-                conf.put("RTP", new JSONArray());
-                conf.put("fullscreen", true);
-                conf.put("integerScalingActive", true);
-            }
-            if (mIsOneShot) {
-                File script = extractAsset("oneshot/oneshot_android.rb", "oneshot_android.rb");
-                if (script != null)
-                    preload.put(script.getAbsolutePath());
-                // OneShot always runs at 60 FPS with its own pacing
-                conf.put("fixedFramerate", 60);
-                conf.put("frameSkip", false);
-                conf.put("smoothScaling", false);
-            }
+            // Perfil de Pokémon Uranium con las opciones del menú
+            conf.put("fixedFramerate", Prefs.fps(this));
+            conf.put("vsync", false);
+            conf.put("syncToRefreshrate", false);
+            conf.put("frameSkip", Prefs.frameSkip(this));
+            conf.put("gameFolder", GAME_PATH);
+            // Escalado entero + paso final: ocupa todo el alto y se ve nítido
+            conf.put("fixedAspectRatio", !Prefs.fillWidth(this));
+            conf.put("integerScalingActive", true);
+            conf.put("integerScalingLastMile", true);
+            conf.put("smoothScaling", Prefs.smooth(this));
             if (mAnalysis != null && GameAnalyzer.contains(mAnalysis.optJSONArray("patches"), "win32api")) {
                 File script = extractAsset("patches/win32api.rb", "patch_win32api.rb");
                 if (script != null)
                     preload.put(script.getAbsolutePath());
             }
-            if (!mIsOneShot) {
-                File loader = extractAsset("patches/cargador.rb", "cargador.rb");
-                if (loader != null)
-                    preload.put(loader.getAbsolutePath());
-            }
+            File loader = extractAsset("patches/cargador.rb", "cargador.rb");
+            if (loader != null)
+                preload.put(loader.getAbsolutePath());
             if (preload.length() > 0)
                 conf.put("preloadScript", preload);
 
-            // Pokémon Uranium is self-contained: deliberately do not mount an RTP.
-            // Other supported games retain the original automatic RTP discovery.
-            JSONArray rtp = new JSONArray();
-            if (mIsOneShot) {
-                int rv = rgss > 0 ? rgss : 1;
-                String rtpName = rv == 3 ? "RPGVXAce" : rv == 2 ? "RPGVX" : "Standard";
-                for (File base : new File[] {new File(AppPaths.traditional(), "RTP"), new File(AppPaths.root(this), "RTP")}) {
-                    File d = new File(base, rtpName);
-                    if (new File(d, "Graphics").isDirectory())
-                        rtp.put(d.getAbsolutePath());
-                    else if (new File(base, "Graphics").isDirectory())
-                        rtp.put(base.getAbsolutePath());
-                }
-            }
-            conf.put("RTP", rtp);
+            // Pokémon Uranium no necesita RTP
+            conf.put("RTP", new JSONArray());
 
             File out = new File(AppPaths.runtime(this), "launch_" + id + ".json");
             try (OutputStream os = new FileOutputStream(out)) {

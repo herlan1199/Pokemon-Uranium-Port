@@ -145,6 +145,16 @@ public final class Prefs
         get(ctx).edit().putBoolean("gpu_fix", value).apply();
     }
 
+    /* Opciones de arranque */
+    public static int fps(Context c) { return get(c).getInt("fps", 40); }
+    public static void setFps(Context c, int v) { get(c).edit().putInt("fps", v).apply(); }
+    public static boolean fillWidth(Context c) { return get(c).getBoolean("fill_width", false); }
+    public static void setFillWidth(Context c, boolean v) { get(c).edit().putBoolean("fill_width", v).apply(); }
+    public static boolean smooth(Context c) { return get(c).getBoolean("smooth", true); }
+    public static void setSmooth(Context c, boolean v) { get(c).edit().putBoolean("smooth", v).apply(); }
+    public static boolean frameSkip(Context c) { return get(c).getBoolean("frame_skip", false); }
+    public static void setFrameSkip(Context c, boolean v) { get(c).edit().putBoolean("frame_skip", v).apply(); }
+
     public static boolean showHidden(Context ctx)
     {
         return get(ctx).getBoolean("fm_show_hidden", false);
