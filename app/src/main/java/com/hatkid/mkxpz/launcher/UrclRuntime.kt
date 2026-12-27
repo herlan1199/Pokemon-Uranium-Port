@@ -11,12 +11,12 @@ object UrclRuntime {
         val scripts = game.scriptsOverride.orEmpty().lowercase()
         return when {
             game.rgssVersion == 1 || scripts.endsWith("scripts.rxdata") ->
-                Decision(Profile.R3_R18_COMPAT, "RGSS1 / RPG Maker XP: habilitar compatibilidad heredada", 85)
-            else -> Decision(Profile.R3, "RGSS${game.rgssVersion}: runtime Ruby 3 estándar", 75)
+                Decision(Profile.R18_NATIVE, "RGSS1 / RPG Maker XP: probar primero Ruby 1.8.7 nativo; Ruby 3.1 queda como fallback", 85)
+            else -> Decision(Profile.R3, "RGSS${game.rgssVersion}: runtime Ruby 3.1 estándar", 75)
         }
     }
 
     /** True only when the APK packages both members of the Ruby 1.8.7 engine pair. */
     fun nativeRuby18Available(contextDir: File): Boolean =
-        File(contextDir, "libmkxpz_ruby18.so").isFile && File(contextDir, "libruby18.so").isFile
+        File(contextDir, "libmkxp-z-ruby18.so").isFile && File(contextDir, "libruby18.so").isFile
 }

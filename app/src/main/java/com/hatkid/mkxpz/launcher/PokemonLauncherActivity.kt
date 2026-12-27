@@ -2,6 +2,8 @@ package com.hatkid.mkxpz.launcher
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
+import java.io.File
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -50,6 +52,11 @@ class PokemonLauncherActivity : ComponentActivity() {
                     games = { GameLibrary.scan(this, true) },
                     onImport = { startActivity(Intent(this, LauncherActivity::class.java)) },
                     onPlay = { game ->
+                        val ruby187Available = File(applicationInfo.nativeLibraryDir, "libruby18.so").isFile &&
+                            File(applicationInfo.nativeLibraryDir, "libmkxp-z-ruby18.so").isFile
+                        if (Prefs.urclRuntime(this) == "RUBY187" && !ruby187Available) {
+                            Toast.makeText(this, "Ruby 1.8.7 nativo todavía no está incluido en esta APK. No se iniciará el juego con otro motor.", Toast.LENGTH_LONG).show()
+                        } else {
                         val i = Intent(this, MainActivity::class.java).apply {
                             putExtra(MainActivity.EXTRA_GAME_PATH, game.dir.absolutePath)
                             putExtra(MainActivity.EXTRA_GAME_TITLE, game.title)
@@ -60,6 +67,7 @@ class PokemonLauncherActivity : ComponentActivity() {
                             game.scriptsOverride?.let { putExtra(MainActivity.EXTRA_SCRIPTS, it) }
                         }
                         startActivity(i)
+                        }
                     },
                     showControls = { Prefs.showGamepad(this) },
                     onControlsChange = { Prefs.setShowGamepad(this, it) },
@@ -68,7 +76,9 @@ class PokemonLauncherActivity : ComponentActivity() {
                     urclMode = { Prefs.urclMode(this) },
                     onUrclModeChange = { Prefs.setUrclMode(this, it) },
                     urclRuntime = { Prefs.urclRuntime(this) },
-                    onUrclRuntimeChange = { Prefs.setUrclRuntime(this, it) }
+                    onUrclRuntimeChange = { Prefs.setUrclRuntime(this, it) },
+                    ruby187Available = File(applicationInfo.nativeLibraryDir, "libruby18.so").isFile &&
+                        File(applicationInfo.nativeLibraryDir, "libmkxp-z-ruby18.so").isFile
                 )
             }
         }
@@ -88,7 +98,8 @@ private fun UrclLauncher(
     urclMode: () -> String,
     onUrclModeChange: (String) -> Unit,
     urclRuntime: () -> String,
-    onUrclRuntimeChange: (String) -> Unit
+    onUrclRuntimeChange: (String) -> Unit,
+    ruby187Available: Boolean
 ) {
     var settings by remember { mutableStateOf(false) }
     var selectedInfo by remember { mutableStateOf<GameInfo?>(null) }
@@ -130,6 +141,47 @@ private fun UrclLauncher(
                 }
             }
             item {
+                Surface(shape = RoundedCornerShape(18.dp), color = Panel, tonalElevation = 2.dp) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("VERSIÓN DE RUBY", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                        Text("Selecciona el motor con el que se iniciarán los juegos", color = Color.White, fontSize = 13.sp)
+                        listOf(
+                            "AUTO" to "Automático",
+                            "RUBY187" to "Ruby 1.8.7",
+                            "RUBY31" to "Ruby 3.1"
+                        ).forEach { (value, label) ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = runtimeMode == value,
+                                    onClick = {
+                                        runtimeMode = value
+                                        onUrclRuntimeChange(value)
+                                    }
+                                )
+                                Text(label, color = Color.White, fontSize = 14.sp)
+                            }
+                        }
+                        Text(
+                            if (ruby187Available) "Motor nativo Ruby 1.8.7: disponible en esta APK." else "Motor nativo Ruby 1.8.7: todavía no está incluido en esta APK. La opción manual queda bloqueada al iniciar para evitar usar Ruby 3.1 por error.",
+                            color = if (ruby187Available) Color(0xFF75C9B2) else Color(0xFFFFB86B),
+                            fontSize = 11.sp
+                        )
+                        Text(
+                            when (runtimeMode) {
+                                "RUBY187" -> "Selección manual: intentará iniciar el motor nativo Ruby 1.8.7. Requiere que esta APK incluya ambos binarios."
+                                "RUBY31" -> "Selección manual: utilizará el motor Ruby 3.1."
+                                else -> "URCL elige el motor según la versión RGSS detectada. Para RGSS1 intentará Ruby 1.8.7 si está disponible."
+                            },
+                            color = Muted,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            }
+            item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text("BIBLIOTECA", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.weight(1f))
                     Text("${gameList.size} juegos", color = Muted, fontSize = 11.sp)
@@ -158,7 +210,15 @@ private fun UrclLauncher(
                                     Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(14.dp))
                                 })
                             }
-                            Text("Runtime sugerido: ${decision.profile.name}", color = Color(0xFF75C9B2), fontSize = 11.sp)
+                            Text(
+                                when (runtimeMode) {
+                                    "RUBY187" -> "Runtime seleccionado: Ruby 1.8.7 nativo"
+                                    "RUBY31" -> "Runtime seleccionado: Ruby 3.1"
+                                    else -> "Automático · ${decision.profile.name}"
+                                },
+                                color = Color(0xFF75C9B2),
+                                fontSize = 11.sp
+                            )
                             Button(onClick = { onPlay(game) }, modifier = Modifier.fillMaxWidth().height(46.dp), shape = RoundedCornerShape(13.dp)) {
                                 Icon(Icons.Default.PlayArrow, contentDescription = null)
                                 Spacer(Modifier.width(7.dp)); Text("JUGAR", fontWeight = FontWeight.Bold)
@@ -189,13 +249,13 @@ private fun UrclLauncher(
                     }
                     Text("Distribución ARM64-v8a · Android 7.0+ · Sin conexión requerida para jugar.", color = Muted, fontSize = 12.sp)
                     Text("Runtime Ruby", fontWeight = FontWeight.Bold)
-                    listOf("AUTO" to "Automático · recomendado", "RUBY31" to "Ruby 3.1 · principal", "RUBY187" to "Ruby 1.8.7 · motor nativo alternativo").forEach { (value, label) ->
+                    listOf("AUTO" to "Automático", "RUBY187" to "Ruby 1.8.7", "RUBY31" to "Ruby 3.1").forEach { (value, label) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(selected = runtimeMode == value, onClick = { runtimeMode = value; onUrclRuntimeChange(value) })
                             Text(label, color = Color.White, fontSize = 12.sp)
                         }
                     }
-                    Text("Ruby 1.8.7 se activa solo si el APK contiene ambos binarios nativos. Cada partida carga un único motor en un proceso aislado.", color = Muted, fontSize = 11.sp)
+                    Text(if (ruby187Available) "Ruby 1.8.7 está empaquetado. Cada partida carga un solo motor en un proceso aislado." else "Ruby 1.8.7 aún no está empaquetado en esta APK. La selección se puede guardar, pero el inicio manual se bloqueará hasta incluir ambos binarios.", color = if (ruby187Available) Muted else Color(0xFFFFB86B), fontSize = 11.sp)
                     Text("Reparación de scripts", fontWeight = FontWeight.Bold)
                     listOf("SAFE" to "Safe · sin prelude adicional", "COMPATIBILITY" to "Compatibility · shims Ruby 1.8", "ADVANCED" to "Advanced · compatibilidad + diagnóstico").forEach { (value, label) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -203,7 +263,7 @@ private fun UrclLauncher(
                             Text(label, color = Color.White, fontSize = 12.sp)
                         }
                     }
-                    Text("RGSS1 usa Ruby 3.1 + shims por defecto; Ruby 1.8.7 nativo queda disponible como alternativa cuando el binario está incluido.", color = Muted, fontSize = 11.sp)
+                    Text("RGSS1 prioriza Ruby 1.8.7 nativo cuando está incluido; Ruby 3.1 permanece como fallback independiente.", color = Muted, fontSize = 11.sp)
                 }
             },
             confirmButton = { TextButton(onClick = { settings = false }) { Text("LISTO") } },

@@ -278,19 +278,11 @@ public class MainActivity extends SDLActivity
             String runtimePreference = Prefs.urclRuntime(this);
             boolean nativeRuby18Available = new File(getApplicationInfo().nativeLibraryDir, "libruby18.so").isFile()
                 && new File(getApplicationInfo().nativeLibraryDir, "libmkxp-z-ruby18.so").isFile();
-            boolean severeLegacySignals = false;
-            if (mAnalysis != null) {
-                JSONArray warnings = mAnalysis.optJSONArray("warnings");
-                if (warnings != null) {
-                    for (int n = 0; n < warnings.length(); n++) {
-                        String warning = warnings.optString(n, "").toLowerCase(Locale.ROOT);
-                        if (warning.contains("explicit ruby encoding"))
-                            severeLegacySignals = true;
-                    }
-                }
-            }
+            // URCL priority: for RGSS1, prefer the isolated native Ruby 1.8.7
+            // engine when it is packaged. Ruby 3.1 remains the fallback and is
+            // never loaded in the same process as the Ruby 1.8.7 engine.
             boolean requestRuby18 = "RUBY187".equals(runtimePreference)
-                || ("AUTO".equals(runtimePreference) && rgss == 1 && severeLegacySignals);
+                || ("AUTO".equals(runtimePreference) && rgss == 1);
             USE_RUBY187_ENGINE = requestRuby18 && nativeRuby18Available;
             String urclProfile = USE_RUBY187_ENGINE ? "R18_NATIVE" : (rgss == 1 ? "R3_R18_COMPAT" : "R3");
             if (requestRuby18 && !nativeRuby18Available)
