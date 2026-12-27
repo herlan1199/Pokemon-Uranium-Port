@@ -16,7 +16,9 @@ class Win32API
       section, key, default, buf, size, file = a
       val = Win32API.ini_value(file.to_s, section.to_s, key.to_s) || default.to_s
       if buf.is_a?(String)
-        s = val.byteslice(0, [size.to_i - 1, 0].max)
+        n = [size.to_i - 1, 0].max
+        # Ruby 1.8 no tiene byteslice: sus cadenas ya se indexan por bytes
+        s = val.respond_to?(:byteslice) ? val.byteslice(0, n) : val[0, n]
         buf[0, s.bytesize] = s
         buf[s.bytesize] = "\0" if buf.bytesize > s.bytesize
         s.bytesize
@@ -63,7 +65,9 @@ class Win32API
     INI_CACHE[path] ||= begin
       h = {}
       cur = nil
-      File.read(path).force_encoding("UTF-8").each_line do |l|
+      text = File.read(path)
+      text.force_encoding("UTF-8") if text.respond_to?(:force_encoding)
+      text.each_line do |l|
         l = l.strip
         if l =~ /^\[(.+)\]$/ then cur = $1.downcase
         elsif cur && l.include?("=")
