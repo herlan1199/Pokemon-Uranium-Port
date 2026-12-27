@@ -32,7 +32,7 @@ import java.util.zip.Inflater;
  */
 public final class GameAnalyzer
 {
-    public static final int VERSION = 3;
+    public static final int VERSION = 4;
 
     /** Feature id -> regex searched in the scripts. */
     private static final Map<String, Pattern> FEATURES = new LinkedHashMap<>();
@@ -66,7 +66,7 @@ public final class GameAnalyzer
         return new File(AppPaths.runtime(c), "analysis_" + id.replaceAll("[^A-Za-z0-9._-]", "_") + ".json");
     }
 
-    /** Uses the cached result unless the scripts file changed. */
+    /** Uses the cached result unless the scripts or constants source changed. */
     public static JSONObject loadOrAnalyze(Context c, File gameDir, String id, boolean force)
     {
         File f = fileFor(c, id);
@@ -74,8 +74,12 @@ public final class GameAnalyzer
             try {
                 JSONObject o = new JSONObject(readText(f));
                 File src = new File(o.optString("_source", "-"));
+                File constantsSource = new File(o.optString("_constantsSource", "-"));
                 if (o.optInt("analyzerVersion") == VERSION && src.isFile()
-                    && src.lastModified() == o.optLong("_sourceTime"))
+                    && src.lastModified() == o.optLong("_sourceTime")
+                    && o.optBoolean("constantsDatabasePresent")
+                    && constantsSource.isFile()
+                    && constantsSource.lastModified() == o.optLong("_constantsSourceTime"))
                     return applyOverrides(gameDir, o);
             } catch (Exception ignored) {}
         }
@@ -118,7 +122,9 @@ public final class GameAnalyzer
 
             // archive
             File archive = null;
-            for (String n : new String[] {"Game.rgss3a", "Game.rgss2a", "Game.rgssad"})
+            for (String n : new String[] {
+                "Game.rgss3a", "Game.rgss2a", "Game.rgssad", "Uranium.rgssad", "Uranium.rgss2a"
+            })
                 if (new File(dir, n).isFile()) { archive = new File(dir, n); break; }
             if (archive != null) r.put("archive", archive.getName());
 
@@ -173,6 +179,34 @@ public final class GameAnalyzer
                 r.put("_source", source.getAbsolutePath());
                 r.put("_sourceTime", source.lastModified());
             }
+            byte[] constantsData = null;
+            File constantsSource = null;
+            File looseConstants = new File(dir, "Data/Constants.rxdata");
+            boolean uraniumArchive = archive != null
+                && (archive.getName().equalsIgnoreCase("Uranium.rgssad")
+                    || archive.getName().equalsIgnoreCase("Uranium.rgss2a"));
+            if (looseConstants.isFile() && !uraniumArchive) {
+                constantsData = readBytes(looseConstants);
+                constantsSource = looseConstants;
+            }
+            if (constantsData == null && archive != null) {
+                try {
+                    if (archiveIndex == null)
+                        archiveIndex = RgssArchive.open(archive);
+                    RgssArchive.Entry constantsEntry = archiveIndex.find("Data/Constants.rxdata");
+                    if (constantsEntry != null) {
+                        constantsData = archiveIndex.read(constantsEntry);
+                        constantsSource = archive;
+                    }
+                } catch (IOException e) {
+                    warnings.put("Could not read Data/Constants.rxdata from the RGSS archive: " + e.getMessage());
+                }
+            }
+            if (constantsSource != null) {
+                r.put("_constantsSource", constantsSource.getAbsolutePath());
+                r.put("_constantsSourceTime", constantsSource.lastModified());
+            }
+            r.put("constantsDatabasePresent", constantsData != null);
             r.put("rgssVersion", rgss);
             r.put("engine", rgss == 1 ? "RPG Maker XP" : rgss == 2 ? "RPG Maker VX" : rgss == 3 ? "RPG Maker VX Ace" : "unknown");
 
@@ -181,6 +215,7 @@ public final class GameAnalyzer
             JSONObject where = new JSONObject();
             boolean pbItemsReferenced = false;
             boolean pbItemsDefined = false;
+            boolean pbItemsDefinedInConstants = false;
             if (data != null) {
                 List<?> list = (List<?>) RubyMarshal.load(data);
                 r.put("scriptCount", list.size());
@@ -238,11 +273,22 @@ public final class GameAnalyzer
                 itemsDatabasePresent = archiveIndex != null
                     && archiveIndex.find("Data/items.dat") != null;
             }
+            if (constantsData != null) {
+                try {
+                    pbItemsDefinedInConstants = hasPbItemsDefinition(constantsData);
+                    pbItemsDefined |= pbItemsDefinedInConstants;
+                } catch (Exception e) {
+                    warnings.put("Could not inspect PBItems in Data/Constants.rxdata: " + e.getMessage());
+                }
+            }
             r.put("pbItemsReferenced", pbItemsReferenced);
             r.put("pbItemsDefined", pbItemsDefined);
+            r.put("pbItemsDefinitionSource", pbItemsDefined
+                ? (pbItemsDefinedInConstants ? "Data/Constants.rxdata" : scripts)
+                : "");
             r.put("itemsDatabasePresent", itemsDatabasePresent);
             if (pbItemsReferenced && !pbItemsDefined) {
-                warnings.put("Scripts reference PBItems but contain no compiled PBItems definition; the loaded Scripts.rxdata may be incomplete or from a different game build.");
+                warnings.put("Scripts reference PBItems, but no compiled PBItems definition was found in Scripts.rxdata or Data/Constants.rxdata.");
             }
             if (pbItemsReferenced && !itemsDatabasePresent) {
                 warnings.put("Scripts reference PBItems, but Data/items.dat was not found in the game folder or RGSS archive.");
@@ -382,6 +428,33 @@ public final class GameAnalyzer
         return false;
     }
 
+    private static boolean hasPbItemsDefinition(byte[] data) throws Exception
+    {
+        List<?> list = (List<?>) RubyMarshal.load(data);
+        Inflater inf = new Inflater();
+        byte[] buf = new byte[65536];
+        try {
+            for (Object item : list) {
+                if (!(item instanceof List)) continue;
+                List<?> section = (List<?>) item;
+                if (section.size() < 3 || !(section.get(2) instanceof byte[])) continue;
+                inf.reset();
+                inf.setInput((byte[]) section.get(2));
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                while (!inf.finished()) {
+                    int n = inf.inflate(buf);
+                    if (n == 0 && (inf.needsInput() || inf.needsDictionary())) break;
+                    out.write(buf, 0, n);
+                }
+                if (PB_ITEMS_DEFINITION.matcher(out.toString("UTF-8")).find())
+                    return true;
+            }
+        } finally {
+            inf.end();
+        }
+        return false;
+    }
+
     /** Short human summary for the launcher. */
     public static String summary(JSONObject o)
     {
@@ -396,6 +469,9 @@ public final class GameAnalyzer
              .append(v == 3 ? "RPGVXAce" : v == 2 ? "RPGVX" : "Standard");
         }
         if (o.has("scriptCount")) s.append(" (").append(o.optInt("scriptCount")).append(" scripts)");
+        if (o.optBoolean("pbItemsReferenced"))
+            s.append("\nPBItems constants: ").append(o.optBoolean("pbItemsDefined")
+                ? "found in " + o.optString("pbItemsDefinitionSource") : "not found");
         if (o.has("resolution")) {
             JSONArray r = o.optJSONArray("resolution");
             s.append("\nResolution: ").append(r.optInt(0)).append("×").append(r.optInt(1));
