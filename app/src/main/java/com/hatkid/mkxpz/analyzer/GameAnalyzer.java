@@ -11,6 +11,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.LinkedHashMap;
@@ -31,10 +32,13 @@ import java.util.zip.Inflater;
  */
 public final class GameAnalyzer
 {
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
 
     /** Feature id -> regex searched in the scripts. */
     private static final Map<String, Pattern> FEATURES = new LinkedHashMap<>();
+    private static final Pattern PB_ITEMS_REFERENCE = Pattern.compile("\\bPBItems\\b");
+    private static final Pattern PB_ITEMS_DEFINITION = Pattern.compile(
+        "(?m)^\\s*(?:class|module)\\s+PBItems\\b");
     static {
         FEATURES.put("win32api", Pattern.compile("Win32API"));
         FEATURES.put("oneshot_modules", Pattern.compile("\\b(Oneshot|Journal|Wallpaper|Niko)\\.[a-z_]+"));
@@ -128,6 +132,7 @@ public final class GameAnalyzer
             String scripts = null;
             byte[] data = null;
             File source = null;
+            RgssArchive archiveIndex = null;
             for (String s : candidates) {
                 File sf = new File(dir, s);
                 if (sf.isFile()) {
@@ -138,17 +143,17 @@ public final class GameAnalyzer
                 }
             }
             if (data == null && archive != null) {
-                RgssArchive a = RgssArchive.open(archive);
+                archiveIndex = RgssArchive.open(archive);
                 for (String s : candidates) {
-                    RgssArchive.Entry e = a.find(s);
+                    RgssArchive.Entry e = archiveIndex.find(s);
                     if (e != null) {
                         scripts = s;
-                        data = a.read(e);
+                        data = archiveIndex.read(e);
                         source = archive;
                         break;
                     }
                 }
-                r.put("archiveFiles", a.entries.size());
+                r.put("archiveFiles", archiveIndex.entries.size());
             }
             if (!ini.isFile())
                 r.put("iniStatus", "missing");
@@ -174,6 +179,8 @@ public final class GameAnalyzer
             // scripts content
             JSONObject feats = new JSONObject();
             JSONObject where = new JSONObject();
+            boolean pbItemsReferenced = false;
+            boolean pbItemsDefined = false;
             if (data != null) {
                 List<?> list = (List<?>) RubyMarshal.load(data);
                 r.put("scriptCount", list.size());
@@ -197,6 +204,8 @@ public final class GameAnalyzer
                         continue;
                     }
                     String code = out.toString("UTF-8");
+                    pbItemsReferenced |= PB_ITEMS_REFERENCE.matcher(code).find();
+                    pbItemsDefined |= PB_ITEMS_DEFINITION.matcher(code).find();
                     for (Map.Entry<String, Pattern> fe : FEATURES.entrySet()) {
                         Matcher m = fe.getValue().matcher(code);
                         int count = 0;
@@ -216,6 +225,27 @@ public final class GameAnalyzer
                     }
                 }
                 inf.end();
+            }
+            boolean itemsDatabasePresent = new File(dir, "Data/items.dat").isFile();
+            if (!itemsDatabasePresent && archive != null) {
+                if (archiveIndex == null) {
+                    try {
+                        archiveIndex = RgssArchive.open(archive);
+                    } catch (IOException e) {
+                        warnings.put("Could not inspect RGSS archive for Data/items.dat: " + e.getMessage());
+                    }
+                }
+                itemsDatabasePresent = archiveIndex != null
+                    && archiveIndex.find("Data/items.dat") != null;
+            }
+            r.put("pbItemsReferenced", pbItemsReferenced);
+            r.put("pbItemsDefined", pbItemsDefined);
+            r.put("itemsDatabasePresent", itemsDatabasePresent);
+            if (pbItemsReferenced && !pbItemsDefined) {
+                warnings.put("Scripts reference PBItems but contain no compiled PBItems definition; the loaded Scripts.rxdata may be incomplete or from a different game build.");
+            }
+            if (pbItemsReferenced && !itemsDatabasePresent) {
+                warnings.put("Scripts reference PBItems, but Data/items.dat was not found in the game folder or RGSS archive.");
             }
             r.put("features", feats);
             r.put("featureScripts", where);
