@@ -24,7 +24,8 @@ jobs:
           CFLAGS="-O2 -fPIC -std=gnu89 -fno-strict-aliasing -fcommon -Wno-error=implicit-function-declaration -Wno-error=int-conversion" \
           ac_cv_func_getpgrp_void=yes ac_cv_func_setpgrp_void=yes \
           ./configure --host=aarch64-linux-android --build=x86_64-linux-gnu --disable-pthread --disable-shared
-          make miniruby
+          set -o pipefail
+          make miniruby 2>&1 | tee make.log
           file miniruby | grep -q aarch64
       - name: Comprobar binding de mkxp-z contra Ruby 1.8.7
         if: always()
@@ -39,4 +40,5 @@ jobs:
             ruby-1.8.7-p374/miniruby
             ruby-1.8.7-p374/*.a
             ruby-1.8.7-p374/config.log
+            ruby-1.8.7-p374/make.log
             /tmp/binding187.log

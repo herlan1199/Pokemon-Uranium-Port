@@ -5,7 +5,9 @@
 #include <SDL.h>
 #include <jni.h>
 #include <zlib.h>
+#ifndef MKXPZ_LEGACY_RUBY
 #include <ruby/thread.h>
+#endif
 
 #include <atomic>
 #include <string>
@@ -102,9 +104,17 @@ RB_METHOD(androidBridge)
 		call.arg = std::string(RSTRING_PTR(arg), RSTRING_LEN(arg));
 	}
 
+#ifndef MKXPZ_LEGACY_RUBY
 	rb_thread_call_without_gvl(bridgeCallNoGVL, &call, NULL, NULL);
+#else
+	bridgeCallNoGVL(&call); // Ruby 1.8 no tiene GVL
+#endif
 
+#ifndef MKXPZ_LEGACY_RUBY
 	return rb_utf8_str_new(call.result.data(), (long)call.result.size());
+#else
+	return rb_str_new(call.result.data(), (long)call.result.size());
+#endif
 }
 
 /* Android.crc32(str) -> Integer (same value as Zlib.crc32) */

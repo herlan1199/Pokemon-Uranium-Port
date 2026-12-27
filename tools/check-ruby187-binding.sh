@@ -8,7 +8,7 @@ bash get_deps.sh
 (cd mkxp-z && sh make_xxd.sh)
 mkdir -p /tmp/inc && cp -r /usr/include/pixman-1/. /tmp/inc/
 CXX="$ANDROID_HOME/ndk/25.2.9519653/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++"
-INC="-I$RB -I/tmp/inc"
+INC="-idirafter $RB -I/tmp/inc -Imkxp-z"
 for d in mkxp-z/xxd/assets mkxp-z/xxd/shader mkxp-z/binding $(find mkxp-z/src -type d) \
   SDL2/include SDL2_ttf SDL2_image/include SDL2_sound/src openal/include openal/include/AL \
   physfs/src libogg/include libvorbis/include libtheora/include openssl/include libiconv/include uchardet/src; do

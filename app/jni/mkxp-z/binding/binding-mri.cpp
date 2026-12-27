@@ -1002,10 +1002,14 @@ static void runRMXPScripts(BacktraceData &btData) {
             // when those patterns are interpolated dynamically. Evaluate only
             // RGSS1 source as ASCII-8BIT to restore the original byte-string model.
             // The byte content is unchanged; RGSS2/3 keep modern UTF-8 semantics.
+#ifndef MKXPZ_LEGACY_RUBY
             VALUE string = (rgssVer == 1)
                 ? rb_enc_str_new(RSTRING_PTR(scriptDecoded), RSTRING_LEN(scriptDecoded),
                                  rb_ascii8bit_encoding())
                 : newStringUTF8(RSTRING_PTR(scriptDecoded), RSTRING_LEN(scriptDecoded));
+#else
+            VALUE string = rb_str_new(RSTRING_PTR(scriptDecoded), RSTRING_LEN(scriptDecoded));
+#endif
             
             VALUE fname;
             const char *scriptName = RSTRING_PTR(rb_ary_entry(script, 1));
