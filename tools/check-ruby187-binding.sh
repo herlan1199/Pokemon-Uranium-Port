@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../app/jni"
 bash get_deps.sh
 (cd mkxp-z && sh make_xxd.sh)
 mkdir -p /tmp/inc && cp -r /usr/include/pixman-1/. /tmp/inc/
-CXX="$ANDROID_HOME/ndk/25.2.9519653/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++"
+CXX="$ANDROID_HOME/ndk/25.2.9519653/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang++  # 28: declara iconv; solo sintaxis"
 INC="-idirafter $RB -I/tmp/inc -Imkxp-z"
 for d in mkxp-z/xxd/assets mkxp-z/xxd/shader mkxp-z/binding $(find mkxp-z/src -type d) \
   SDL2/include SDL2_ttf SDL2_image/include SDL2_sound/src openal/include openal/include/AL \

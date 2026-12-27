@@ -14,7 +14,9 @@
 
 #include <SDL.h>
 #include <zlib.h>
+#ifndef MKXPZ_LEGACY_RUBY
 #include <ruby/thread.h>
+#endif
 
 #include <string>
 
@@ -45,7 +47,11 @@ RB_METHOD(portableBridge)
 		call.arg = std::string(RSTRING_PTR(arg), RSTRING_LEN(arg));
 	}
 
+#ifndef MKXPZ_LEGACY_RUBY
 	rb_thread_call_without_gvl(portableCallNoGVL, &call, NULL, NULL);
+#else
+	portableCallNoGVL(&call);
+#endif
 
 	return rb_utf8_str_new(call.result.data(), (long)call.result.size());
 }

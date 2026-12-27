@@ -1197,7 +1197,11 @@ static void mriBindingExecute() {
 #endif
 #endif
     
+#ifndef MKXPZ_LEGACY_RUBY
     VALUE rbArgv = rb_get_argv();
+#else
+    VALUE rbArgv = rb_gv_get("$*");
+#endif
     for (const auto &str : conf.launchArgs)
         rb_ary_push(rbArgv, rb_utf8_str_new_cstr(str.c_str()));
     

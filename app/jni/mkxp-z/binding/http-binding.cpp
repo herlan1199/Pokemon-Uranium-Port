@@ -74,7 +74,7 @@ VALUE formResponse(mkxp_net::HTTPResponse &res) {
     return ret;
 }
 
-#if RAPI_MAJOR >= 2
+#if 1 // también necesario con Ruby 1.8
 void* httpGetInternal(void *req) {
     VALUE ret;
     
@@ -108,7 +108,7 @@ RB_METHOD(httpGet) {
 #endif
 }
 
-#if RAPI_MAJOR >= 2
+#if 1 // también necesario con Ruby 1.8
 
 typedef struct {
     mkxp_net::HTTPRequest *req;
@@ -154,7 +154,7 @@ RB_METHOD(httpPost) {
 #endif
 }
 
-#if RAPI_MAJOR >= 2
+#if 1 // también necesario con Ruby 1.8
 typedef struct {
     mkxp_net::HTTPRequest *req;
     const char *body;

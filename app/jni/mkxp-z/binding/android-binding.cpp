@@ -195,10 +195,10 @@ RB_METHOD(androidDeviceInfo)
 	jstring strJProduct = (jstring)env->GetStaticObjectField(cls, fIDProduct);
 	const char *strCProduct = env->GetStringUTFChars(strJProduct, 0);
 
-	rb_hash_aset(hash, ID2SYM(rb_intern("brand")), rb_str_new_cstr(strCBrand));
-	rb_hash_aset(hash, ID2SYM(rb_intern("manufacturer")), rb_str_new_cstr(strCManufacturer));
-	rb_hash_aset(hash, ID2SYM(rb_intern("model")), rb_str_new_cstr(strCModel));
-	rb_hash_aset(hash, ID2SYM(rb_intern("product")), rb_str_new_cstr(strCProduct));
+	rb_hash_aset(hash, ID2SYM(rb_intern("brand")), rb_str_new2(strCBrand));
+	rb_hash_aset(hash, ID2SYM(rb_intern("manufacturer")), rb_str_new2(strCManufacturer));
+	rb_hash_aset(hash, ID2SYM(rb_intern("model")), rb_str_new2(strCModel));
+	rb_hash_aset(hash, ID2SYM(rb_intern("product")), rb_str_new2(strCProduct));
 
 	env->ReleaseStringUTFChars(strJBrand, strCBrand);
 	env->ReleaseStringUTFChars(strJManufacturer, strCManufacturer);
@@ -327,7 +327,11 @@ void androidBindingInit()
 	int zstate = 0;
 	rb_protect(androidRequireZlib, Qnil, &zstate);
 	if (zstate)
+#ifndef MKXPZ_LEGACY_RUBY
 		rb_set_errinfo(Qnil);
+#else
+		ruby_errinfo = Qnil;
+#endif
 
 	VALUE module = rb_define_module("Android");
 
