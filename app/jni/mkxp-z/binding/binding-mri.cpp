@@ -70,6 +70,10 @@ extern const char module_rpg1[];
 extern const char module_rpg2[];
 extern const char module_rpg3[];
 
+#ifdef MKXPZ_LEGACY_RUBY
+extern "C" void Init_zlib(void);
+#endif
+
 static void mriBindingExecute();
 static void mriBindingTerminate();
 static void mriBindingReset();
@@ -1185,7 +1189,14 @@ static void mriBindingExecute() {
     rb_enc_set_default_internal(rb_enc_from_encoding(rb_utf8_encoding()));
     rb_enc_set_default_external(rb_enc_from_encoding(rb_utf8_encoding()));
 #else
+#ifdef MKXPZ_LEGACY_RUBY
+    RUBY_INIT_STACK; // el GC de 1.8 necesita conocer la pila de este hilo
+#endif
     ruby_init();
+#ifdef MKXPZ_LEGACY_RUBY
+    Init_zlib();
+    rb_provide("zlib.so");
+#endif
     rb_eval_string("$KCODE='U'");
 #ifdef __WIN32__
     if (!conf.winConsole) {

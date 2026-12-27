@@ -16,6 +16,10 @@ LOCAL_CPPFLAGS := \
 	-Wno-undefined-var-template \
 	-Wno-uninitialized
 
+ifeq ($(MKXPZ_RUBY18),1)
+LOCAL_CPPFLAGS += -DMKXPZ_LEGACY_RUBY
+endif
+
 LOCAL_C_INCLUDES := \
 	$(LOCAL_BUILD_PATH)/include \
 	$(LOCAL_PATH)/xxd/assets \
