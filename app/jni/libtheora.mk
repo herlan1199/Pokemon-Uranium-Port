@@ -9,10 +9,13 @@ LOCAL_CFLAGS := \
 	-ffast-math \
 	-fsigned-char \
 	-DBYTE_ORDER=LITTLE_ENDIAN \
-	-D_ARM_ASSEM_ \
 	-Wno-parentheses \
 	-Wno-shift-op-parentheses \
 	-Wno-shift-negative-value
+
+ifeq ($(TARGET_ARCH_ABI),armeabi-v7a)
+	LOCAL_CFLAGS += -D_ARM_ASSEM_
+endif
 
 LOCAL_C_INCLUDES := \
 	$(LOCAL_PRECONFIG_PATH)/libogg \

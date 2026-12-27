@@ -234,7 +234,7 @@ openssl/Makefile: openssl/Configure
 
 # -------------------- Ruby 1.8.7 --------------------
 ruby: init
-	bash build-ruby18.sh
+	env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS bash build-ruby18.sh
 
 init:
 	@mkdir -p $(LIBDIR) $(INCDIR)

@@ -1,10 +1,6 @@
-# mkxp-z Android - ndk-build application settings
-#
-# All four Android ABIs are built. 32-bit ABIs target Android 4.4 (API 19),
-# 64-bit ABIs are automatically raised to API 21 by the NDK (first release
-# with 64-bit support).
+# mkxp-z Android - ndk-build (solo arm64-v8a, Android 7.0+)
 APP_ABI      := arm64-v8a
-APP_PLATFORM := android-21
+APP_PLATFORM := android-24
 
 # Release optimizations (was "debug" before, which disabled all optimizations)
 APP_OPTIM := release

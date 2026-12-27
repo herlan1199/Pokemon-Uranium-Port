@@ -25,13 +25,17 @@ import com.hatkid.mkxpz.filemanager.FileManagerActivity
 class PokemonLauncherActivity : ComponentActivity() {
     private var game by mutableStateOf<GameInfo?>(null)
     private var busy by mutableStateOf(false)
+    private var resumes by mutableIntStateOf(0)
 
     override fun onResume() {
         super.onResume()
         val games = GameLibrary.scan(this, false).filter { !it.incomplete }
-        game = games.firstOrNull {
+        // El importado más reciente; se prefiere Uranium
+        val uranium = games.filter {
             it.title.contains("uranium", true) || it.dir.name.contains("uranium", true)
-        } ?: games.firstOrNull()
+        }
+        game = uranium.ifEmpty { games }.maxByOrNull { it.dir.lastModified() }
+        resumes++
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,7 +49,8 @@ class PokemonLauncherActivity : ComponentActivity() {
                     ) {
                         Text("POKÉMON URANIUM", fontSize = 28.sp, fontWeight = FontWeight.Black)
                         val g = game
-                        if (g == null) ImportButtons() else Menu(g)
+                        // Se vuelve a leer las opciones cada vez que se regresa al menú
+                        key(resumes) { if (g == null) ImportButtons() else Menu(g) }
                     }
                 }
             }
@@ -62,6 +67,9 @@ class PokemonLauncherActivity : ComponentActivity() {
         Text("Importa tu juego para empezar.")
         Wide("Importar ZIP") { importar("zip") }
         Wide("Importar carpeta") { importar("tree") }
+        TextButton({ startActivity(Intent(this, LauncherActivity::class.java)) }) {
+            Text("Administrar importaciones")
+        }
     }
 
     @Composable

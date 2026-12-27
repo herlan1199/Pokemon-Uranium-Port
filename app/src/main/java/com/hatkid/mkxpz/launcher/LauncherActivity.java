@@ -557,6 +557,8 @@ public class LauncherActivity extends Activity
             try {
                 job.run(holder[0]);
                 flattenSingleSubfolder(dest);
+                //noinspection ResultOfMethodCallIgnored
+                marker.createNewFile();
                 // RGSSAD games are expanded once into the private game folder.
                 // Subsequent launches only verify the archive fingerprint and skip extraction.
                 com.hatkid.mkxpz.analyzer.UrclSmartExtraction.extractIfNeeded(dest,
@@ -579,6 +581,7 @@ public class LauncherActivity extends Activity
                     LocalEntry.deleteRecursive(dest);
                     Toast.makeText(this, R.string.cancelled, Toast.LENGTH_SHORT).show();
                 } else if (fError != null) {
+                    LocalEntry.deleteRecursive(dest); // no dejar copias a medias
                     Ui.error(this, getString(R.string.import_failed, String.valueOf(fError.getMessage())));
                 } else if (GameInfo.detect(dest, GameInfo.Source.INTERNAL) == null) {
                     Ui.dialog(this).setTitle(R.string.not_a_game_title)
@@ -599,32 +602,36 @@ public class LauncherActivity extends Activity
         }, "mkxpz-import").start();
     }
 
-    /** If the user picked the parent of the game folder, use the game folder itself. */
-    private static void flattenSingleSubfolder(File dest)
+    /** If the game is inside subfolders (ZIP with a wrapper folder), make it the root. */
+    private static void flattenSingleSubfolder(File dest) throws java.io.IOException
     {
         if (GameInfo.looksLikeGame(dest))
             return;
-        File[] children = dest.listFiles();
-        if (children == null)
-            return;
-        File only = null;
-        for (File c : children) {
-            if (c.getName().startsWith("."))
+        java.util.ArrayDeque<File> queue = new java.util.ArrayDeque<>();
+        queue.add(dest);
+        File game = null;
+        while (game == null && !queue.isEmpty()) {
+            File[] children = queue.poll().listFiles();
+            if (children == null)
                 continue;
-            if (only != null || !c.isDirectory())
-                return;
-            only = c;
+            for (File c : children) {
+                if (!c.isDirectory() || c.getName().startsWith(".") || c.getName().equals("__MACOSX"))
+                    continue;
+                if (GameInfo.looksLikeGame(c)) {
+                    game = c;
+                    break;
+                }
+                queue.add(c);
+            }
         }
-        if (only == null || !GameInfo.looksLikeGame(only))
+        if (game == null)
             return;
-        File[] inner = only.listFiles();
-        if (inner == null)
-            return;
-        for (File f : inner)
-            //noinspection ResultOfMethodCallIgnored
-            f.renameTo(new File(dest, f.getName()));
-        //noinspection ResultOfMethodCallIgnored
-        only.delete();
+        File tmp = new File(dest.getParentFile(), dest.getName() + ".tmp-" + System.currentTimeMillis());
+        if (!game.renameTo(tmp))
+            throw new java.io.IOException("No se pudo mover la carpeta del juego");
+        LocalEntry.deleteRecursive(dest);
+        if (!tmp.renameTo(dest))
+            throw new java.io.IOException("No se pudo mover la carpeta del juego");
     }
 
     private String queryName(Uri uri)

@@ -15,7 +15,7 @@ include $(CLEAR_VARS)
 
 LOCAL_MODULE := openssl
 
-LOCAL_EXPORT_C_INCLUDES := $(LOCAL_BUILD_PATH)/include/openssl
+LOCAL_EXPORT_C_INCLUDES := $(LOCAL_BUILD_PATH)/include
 
 LOCAL_SRC_FILES := $(LOCAL_BUILD_PATH)/lib/libssl.a
 

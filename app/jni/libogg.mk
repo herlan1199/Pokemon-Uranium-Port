@@ -8,8 +8,11 @@ LOCAL_MODULE := libogg
 LOCAL_CFLAGS := \
 	-ffast-math \
 	-fsigned-char \
-	-DBYTE_ORDER=LITTLE_ENDIAN \
-	-D_ARM_ASSEM_
+	-DBYTE_ORDER=LITTLE_ENDIAN
+
+ifeq ($(TARGET_ARCH_ABI),armeabi-v7a)
+	LOCAL_CFLAGS += -D_ARM_ASSEM_
+endif
 
 LOCAL_C_INCLUDES := \
 	$(LOCAL_PRECONFIG_PATH)/libogg \
