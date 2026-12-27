@@ -155,6 +155,32 @@ public final class Prefs
     public static boolean frameSkip(Context c) { return get(c).getBoolean("frame_skip", false); }
     public static void setFrameSkip(Context c, boolean v) { get(c).edit().putBoolean("frame_skip", v).apply(); }
 
+
+    /** Fast-forward multiplier for the Pokémon Uranium port: 1x, 1.5x, 2x, 3x. */
+    public static int fastForwardMultiplier(Context c) {
+        int value = get(c).getInt("uranium_fast_forward", 1);
+        return value < 1 || value > 4 ? 1 : value;
+    }
+    public static void setFastForwardMultiplier(Context c, int value) {
+        get(c).edit().putInt("uranium_fast_forward", Math.max(1, Math.min(4, value))).apply();
+    }
+    public static int fastForwardFramerate(Context c, int base) {
+        switch (fastForwardMultiplier(c)) {
+            case 2: return Math.round(base * 1.5f);
+            case 3: return base * 2;
+            case 4: return base * 3;
+            default: return base;
+        }
+    }
+    public static String fastForwardLabel(Context c) {
+        switch (fastForwardMultiplier(c)) {
+            case 2: return "1.5×";
+            case 3: return "2×";
+            case 4: return "3×";
+            default: return "1×";
+        }
+    }
+
     public static boolean showHidden(Context ctx)
     {
         return get(ctx).getBoolean("fm_show_hidden", false);

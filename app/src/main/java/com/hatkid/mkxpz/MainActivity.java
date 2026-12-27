@@ -262,14 +262,14 @@ public class MainActivity extends SDLActivity
             // Mobile GPU drivers often need these to draw tilemaps/text right
             conf.put("subImageFix", Prefs.gpuFix(this));
             // Perfil de Pokémon Uranium con las opciones del menú
-            conf.put("fixedFramerate", Prefs.fps(this));
+            conf.put("fixedFramerate", Prefs.fastForwardFramerate(this, Prefs.fps(this)));
             conf.put("vsync", false);
             conf.put("syncToRefreshrate", false);
             conf.put("frameSkip", Prefs.frameSkip(this));
             conf.put("gameFolder", GAME_PATH);
             // Escalado entero + paso final: ocupa todo el alto y se ve nítido
-            conf.put("fixedAspectRatio", !Prefs.fillWidth(this));
-            conf.put("integerScalingActive", true);
+            conf.put("fixedAspectRatio", true); // fit-to-height, preserve aspect ratio (Uranium only)
+            conf.put("integerScalingActive", false); // avoid integer-scale bars; fit the game to the full available height
             conf.put("integerScalingLastMile", true);
             conf.put("smoothScaling", Prefs.smooth(this));
             if (mAnalysis != null && GameAnalyzer.contains(mAnalysis.optJSONArray("patches"), "win32api")) {
@@ -280,6 +280,9 @@ public class MainActivity extends SDLActivity
             File loader = extractAsset("patches/cargador.rb", "cargador.rb");
             if (loader != null)
                 preload.put(loader.getAbsolutePath());
+            File fpsPatch = extractAsset("patches/uranium_fps.rb", "uranium_fps.rb");
+            if (fpsPatch != null)
+                preload.put(fpsPatch.getAbsolutePath());
             if (preload.length() > 0)
                 conf.put("preloadScript", preload);
 
@@ -413,11 +416,11 @@ public class MainActivity extends SDLActivity
         RelativeLayout.LayoutParams flp = new RelativeLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         flp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
-        flp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-        flp.setMargins(0, Ui.dp(this, 4), Ui.dp(this, 4), 0);
+        flp.addRule(RelativeLayout.ALIGN_PARENT_LEFT);
+        flp.setMargins(Ui.dp(this, 8), Ui.dp(this, 4), 0, 0);
         mLayout.addView(mFpsView, flp);
 
-        // Small translucent hamburger button (top-left)
+        // Small translucent hamburger button (top-right)
         mMenuButton = new ImageButton(this);
         mMenuButton.setImageResource(R.drawable.ic_menu);
         mMenuButton.setBackground(Ui.rounded(0x66000000, Ui.dp(this, 20)));
@@ -428,10 +431,10 @@ public class MainActivity extends SDLActivity
         mMenuButton.setId(android.view.View.generateViewId());
         mMenuButton.setOnClickListener(v -> mDrawer.toggle());
         RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40));
-        // Top center: the corners are used by the gamepad L/R buttons
+        // Right corner; keep it clear of the FPS counter.
         lp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
-        lp.addRule(RelativeLayout.CENTER_HORIZONTAL);
-        lp.setMargins(0, Ui.dp(this, 6), 0, 0);
+        lp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
+        lp.setMargins(0, Ui.dp(this, 6), Ui.dp(this, 8), 0);
         mLayout.addView(mMenuButton, lp);
 
         mDrawer = new SideDrawer(this);
@@ -481,6 +484,17 @@ public class MainActivity extends SDLActivity
             if (mFpsView != null)
                 mFpsView.setVisibility(sShowFps ? android.view.View.VISIBLE : android.view.View.GONE);
             rebuildDrawer();
+        });
+        mDrawer.addItem(R.drawable.ic_play, "Fast forward: " + Prefs.fastForwardLabel(this), () -> {
+            final String[] levels = {"1× (normal)", "1.5×", "2×", "3×"};
+            final int[] values = {1, 2, 3, 4};
+            com.hatkid.mkxpz.ui.Ui.dialog(this).setTitle("Velocidad de emulación")
+                .setSingleChoiceItems(levels, Prefs.fastForwardMultiplier(this) - 1, (dialog, which) -> {
+                    Prefs.setFastForwardMultiplier(this, values[which]);
+                    dialog.dismiss();
+                    Ui.confirm(this, "Velocidad guardada", "La velocidad " + levels[which] + " se aplicará al reiniciar Pokémon Uranium.", () -> {});
+                    rebuildDrawer();
+                }).setNegativeButton(android.R.string.cancel, null).show();
         });
         mDrawer.addItem(R.drawable.ic_file, getString(R.string.export_log), this::exportLog);
         mDrawer.addItem(R.drawable.ic_info, getString(R.string.game_analysis), () -> {

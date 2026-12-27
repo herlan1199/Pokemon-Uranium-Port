@@ -1,0 +1,147 @@
+1798406742	IMPORT	user32	GetSystemMetrics	i	i	
+1798406742	CALL	user32	GetSystemMetrics	i	i	1
+1798406742	IMPORT	user32	GetAsyncKeyState	i	i	
+1798406742	CALL	user32	GetAsyncKeyState	i	i	1
+1798406742	IMPORT	kernel32	RtlMoveMemory	ppl		
+1798406742	CALL	kernel32	RtlMoveMemory	ppl		3
+1798406742	IMPORT	advapi32	GetUserName	pp	i	
+1798406742	CALL	advapi32	GetUserName	pp	i	2
+1798406742	IMPORT	kernel32	GetLastError		l	
+1798406742	CALL	kernel32	GetLastError		l	0
+1798406757	IMPORT	user32	GetSystemMetrics	i	i	
+1798406757	CALL	user32	GetSystemMetrics	i	i	1
+1798406757	IMPORT	user32	GetAsyncKeyState	i	i	
+1798406757	CALL	user32	GetAsyncKeyState	i	i	1
+1798406757	IMPORT	kernel32	RtlMoveMemory	ppl		
+1798406757	CALL	kernel32	RtlMoveMemory	ppl		3
+1798406757	IMPORT	advapi32	GetUserName	pp	i	
+1798406757	CALL	advapi32	GetUserName	pp	i	2
+1798406757	IMPORT	kernel32	GetLastError		l	
+1798406757	CALL	kernel32	GetLastError		l	0
+1798406770	IMPORT	user32	GetSystemMetrics	i	i	
+1798406770	CALL	user32	GetSystemMetrics	i	i	1
+1798406770	IMPORT	user32	GetAsyncKeyState	i	i	
+1798406770	CALL	user32	GetAsyncKeyState	i	i	1
+1798406770	IMPORT	kernel32	RtlMoveMemory	ppl		
+1798406770	CALL	kernel32	RtlMoveMemory	ppl		3
+1798406770	IMPORT	advapi32	GetUserName	pp	i	
+1798406770	CALL	advapi32	GetUserName	pp	i	2
+1798406770	IMPORT	kernel32	GetLastError		l	
+1798406770	CALL	kernel32	GetLastError		l	0
+1798406820	IMPORT	user32	GetSystemMetrics	i	i	
+1798406820	CALL	user32	GetSystemMetrics	i	i	1
+1798406820	IMPORT	user32	GetAsyncKeyState	i	i	
+1798406820	CALL	user32	GetAsyncKeyState	i	i	1
+1798406820	IMPORT	kernel32	RtlMoveMemory	ppl		
+1798406820	CALL	kernel32	RtlMoveMemory	ppl		3
+1798406820	IMPORT	advapi32	GetUserName	pp	i	
+1798406820	CALL	advapi32	GetUserName	pp	i	2
+1798406820	IMPORT	kernel32	GetLastError		l	
+1798406820	CALL	kernel32	GetLastError		l	0
+1798406831	IMPORT	user32	GetSystemMetrics	i	i	
+1798406831	CALL	user32	GetSystemMetrics	i	i	1
+1798406831	IMPORT	user32	GetAsyncKeyState	i	i	
+1798406831	CALL	user32	GetAsyncKeyState	i	i	1
+1798406831	IMPORT	kernel32	RtlMoveMemory	ppl		
+1798406831	CALL	kernel32	RtlMoveMemory	ppl		3
+1798406831	IMPORT	advapi32	GetUserName	pp	i	
+1798406831	CALL	advapi32	GetUserName	pp	i	2
+1798406831	IMPORT	kernel32	GetLastError		l	
+1798406831	CALL	kernel32	GetLastError		l	0
+1798406831	NAME_ENTRY_HOOK	PokemonUranium	pbEnterText			
+1798406831	ANDROID_WINDOW_SHIM	user32	HWND unavailable; use SDL viewport and Activity focus			
+1798406835	IMPORT	user32	GetSystemMetrics	i	i	
+1798406835	CALL	user32	GetSystemMetrics	i	i	1
+1798406835	IMPORT	user32	GetAsyncKeyState	i	i	
+1798406835	CALL	user32	GetAsyncKeyState	i	i	1
+1798406835	IMPORT	kernel32	RtlMoveMemory	ppl		
+1798406835	CALL	kernel32	RtlMoveMemory	ppl		3
+1798406835	IMPORT	advapi32	GetUserName	pp	i	
+1798406835	CALL	advapi32	GetUserName	pp	i	2
+1798406835	IMPORT	kernel32	GetLastError		l	
+1798406835	CALL	kernel32	GetLastError		l	0
+1798406835	NAME_ENTRY_HOOK	PokemonUranium	pbEnterText			
+1798406835	ANDROID_WINDOW_SHIM	user32	HWND unavailable; use SDL viewport and Activity focus			
+1798406840	IMPORT	user32	GetSystemMetrics	i	i	
+1798406840	CALL	user32	GetSystemMetrics	i	i	1
+1798406840	IMPORT	user32	GetAsyncKeyState	i	i	
+1798406840	CALL	user32	GetAsyncKeyState	i	i	1
+1798406840	IMPORT	kernel32	RtlMoveMemory	ppl		
+1798406840	CALL	kernel32	RtlMoveMemory	ppl		3
+1798406840	IMPORT	advapi32	GetUserName	pp	i	
+1798406840	CALL	advapi32	GetUserName	pp	i	2
+1798406840	IMPORT	kernel32	GetLastError		l	
+1798406840	CALL	kernel32	GetLastError		l	0
+1798406840	NAME_ENTRY_HOOK	PokemonUranium	pbEnterText			
+1798406840	ANDROID_WINDOW_SHIM	user32	HWND unavailable; use SDL viewport and Activity focus			
+1798406842	IMPORT	user32	GetSystemMetrics	i	i	
+1798406842	CALL	user32	GetSystemMetrics	i	i	1
+1798406842	IMPORT	user32	GetAsyncKeyState	i	i	
+1798406842	CALL	user32	GetAsyncKeyState	i	i	1
+1798406842	IMPORT	kernel32	RtlMoveMemory	ppl		
+1798406842	CALL	kernel32	RtlMoveMemory	ppl		3
+1798406842	IMPORT	advapi32	GetUserName	pp	i	
+1798406842	CALL	advapi32	GetUserName	pp	i	2
+1798406842	IMPORT	kernel32	GetLastError		l	
+1798406842	CALL	kernel32	GetLastError		l	0
+1798406842	NAME_ENTRY_HOOK	PokemonUranium	pbEnterText			
+1798406842	ANDROID_WINDOW_SHIM	user32	HWND unavailable; use SDL viewport and Activity focus			
+1798406851	IMPORT	user32	GetSystemMetrics	i	i	
+1798406851	CALL	user32	GetSystemMetrics	i	i	1
+1798406851	IMPORT	user32	GetAsyncKeyState	i	i	
+1798406851	CALL	user32	GetAsyncKeyState	i	i	1
+1798406851	IMPORT	kernel32	RtlMoveMemory	ppl		
+1798406851	CALL	kernel32	RtlMoveMemory	ppl		3
+1798406851	IMPORT	advapi32	GetUserName	pp	i	
+1798406851	CALL	advapi32	GetUserName	pp	i	2
+1798406851	IMPORT	kernel32	GetLastError		l	
+1798406851	CALL	kernel32	GetLastError		l	0
+1798406851	NAME_ENTRY_HOOK	PokemonUranium	pbEnterText			
+1798406851	ANDROID_WINDOW_SHIM	user32	HWND unavailable; use SDL viewport and Activity focus			
+1798406851	IMPORT	ws2_32	htonl	l	l	
+1798406851	CALL	ws2_32	htonl	l	l	1
+1798406851	IMPORT	ws2_32	inet_addr	p	l	
+1798406851	CALL	ws2_32	inet_addr	p	l	1
+1798406887	IMPORT	user32	GetSystemMetrics	i	i	
+1798406887	CALL	user32	GetSystemMetrics	i	i	1
+1798406887	IMPORT	user32	GetAsyncKeyState	i	i	
+1798406887	CALL	user32	GetAsyncKeyState	i	i	1
+1798406887	IMPORT	kernel32	RtlMoveMemory	ppl		
+1798406887	CALL	kernel32	RtlMoveMemory	ppl		3
+1798406887	IMPORT	advapi32	GetUserName	pp	i	
+1798406887	CALL	advapi32	GetUserName	pp	i	2
+1798406887	IMPORT	kernel32	GetLastError		l	
+1798406887	CALL	kernel32	GetLastError		l	0
+1798406887	NAME_ENTRY_HOOK	PokemonUranium	pbEnterText			
+1798406887	ANDROID_WINDOW_SHIM	user32	HWND unavailable; use SDL viewport and Activity focus			
+1798406887	IMPORT	ws2_32	htonl	l	l	
+1798406887	CALL	ws2_32	htonl	l	l	1
+1798406887	IMPORT	ws2_32	inet_addr	p	l	
+1798406887	CALL	ws2_32	inet_addr	p	l	1
+1798406899	IMPORT	user32	GetSystemMetrics	i	i	
+1798406899	CALL	user32	GetSystemMetrics	i	i	1
+1798406899	IMPORT	user32	GetAsyncKeyState	i	i	
+1798406899	CALL	user32	GetAsyncKeyState	i	i	1
+1798406899	IMPORT	kernel32	RtlMoveMemory	ppl		
+1798406899	CALL	kernel32	RtlMoveMemory	ppl		3
+1798406899	IMPORT	advapi32	GetUserName	pp	i	
+1798406899	CALL	advapi32	GetUserName	pp	i	2
+1798406899	IMPORT	kernel32	GetLastError		l	
+1798406899	CALL	kernel32	GetLastError		l	0
+1798406899	NAME_ENTRY_HOOK	PokemonUranium	pbEnterText			
+1798406899	ANDROID_WINDOW_SHIM	user32	HWND unavailable; use SDL viewport and Activity focus			
+1798406899	IMPORT	ws2_32	htonl	l	l	
+1798406899	CALL	ws2_32	htonl	l	l	1
+1798406899	IMPORT	ws2_32	inet_addr	p	l	
+1798406899	CALL	ws2_32	inet_addr	p	l	1
+1798406899	IMPORT	audio	AudioContextInitialize		l	
+1798406899	CALL	audio	AudioContextInitialize		l	0
+1798406899	UNSUPPORTED	audio	AudioContextInitialize		l	0
+1798406899	IMPORT	winmm	mciSendString		l	
+1798406899	CALL	winmm	mciSendString		l	0
+1798406899	UNSUPPORTED	winmm	mciSendString		l	0
+1798406899	IMPORT	ws2_32	connect	ppl	l	
+1798406899	CALL	ws2_32	connect	ppl	l	3
+1798406899	UNSUPPORTED	ws2_32	connect	ppl	l	3
+1798406899	IMPORT	ws2_32	WSAGetLastError		l	
+1798406899	CALL	ws2_32	WSAGetLastError		l	0

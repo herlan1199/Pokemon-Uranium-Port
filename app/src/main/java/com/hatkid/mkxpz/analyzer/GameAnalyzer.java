@@ -31,7 +31,7 @@ import java.util.zip.Inflater;
  */
 public final class GameAnalyzer
 {
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
 
     /** Feature id -> regex searched in the scripts. */
     private static final Map<String, Pattern> FEATURES = new LinkedHashMap<>();
@@ -170,6 +170,11 @@ public final class GameAnalyzer
             }
             r.put("rgssVersion", rgss);
             r.put("engine", rgss == 1 ? "RPG Maker XP" : rgss == 2 ? "RPG Maker VX" : rgss == 3 ? "RPG Maker VX Ace" : "unknown");
+            // This is a recommendation, not proof of the runtime actually
+            // linked into mkxp-z. The native backend must report its own ABI.
+            String recommendedRuby = rgss == 1 ? "1.8.7" : rgss >= 2 ? "1.9+ / 3.x" : "automatic";
+            r.put("recommendedRuby", recommendedRuby);
+            r.put("runtimeVerification", "not_verified_by_native_backend");
 
             // scripts content
             JSONObject feats = new JSONObject();
@@ -219,6 +224,15 @@ public final class GameAnalyzer
             }
             r.put("features", feats);
             r.put("featureScripts", where);
+            JSONArray compatibility = new JSONArray();
+            addCompatibility(compatibility, feats, where, "win32api", "partial", "Win32API detectado; verificar cada función nativa usada");
+            addCompatibility(compatibility, feats, where, "registry", "partial", "Registro de Windows; los valores ficticios pueden alterar decisiones del juego");
+            addCompatibility(compatibility, feats, where, "external_dll", "unsupported", "DLL externa detectada; no se demuestra su emulación");
+            addCompatibility(compatibility, feats, where, "custom_resolution_dll", "partial", "DLL de resolución detectada; la adaptación a Graphics.resize_screen no es equivalente garantizada");
+            addCompatibility(compatibility, feats, where, "midi", "partial", "Archivos MIDI detectados; confirmar backend y reproducción");
+            addCompatibility(compatibility, feats, where, "mouse_api", "partial", "API de ratón detectada; comprobar traducción a entrada táctil");
+            addCompatibility(compatibility, feats, where, "key_state", "partial", "Consultas de teclado detectadas; comprobar mapeo de botones Android");
+            r.put("compatibility", compatibility);
 
             // OneShot (Steam / itch)
             boolean oneshot = (feats.has("oneshot_modules") && "Data/xScripts.rxdata".equals(scripts))
@@ -249,6 +263,21 @@ public final class GameAnalyzer
             } catch (Exception ignored) {}
         }
         return r;
+    }
+
+    private static void addCompatibility(JSONArray out, JSONObject features, JSONObject locations,
+                                         String id, String status, String explanation) {
+        int count = features.optInt(id, 0);
+        if (count <= 0) return;
+        JSONObject item = new JSONObject();
+        try {
+            item.put("feature", id);
+            item.put("status", status);
+            item.put("occurrences", count);
+            item.put("scripts", locations.optJSONArray(id) == null ? new JSONArray() : locations.optJSONArray(id));
+            item.put("detail", explanation);
+            out.put(item);
+        } catch (Exception ignored) {}
     }
 
     /**
@@ -358,6 +387,8 @@ public final class GameAnalyzer
         StringBuilder s = new StringBuilder();
         s.append(o.optString("engine", "?"));
         if (o.has("scripts")) s.append("\nScripts: ").append(o.optString("scripts"));
+        if (o.has("recommendedRuby")) s.append("\nRuby recomendado: ").append(o.optString("recommendedRuby"));
+        if (o.has("runtimeVerification")) s.append("\nRuntime nativo: ").append("not_verified_by_native_backend".equals(o.optString("runtimeVerification")) ? "NO VERIFICADO" : o.optString("runtimeVerification"));
         if (o.has("archive")) s.append("\nArchive: ").append(o.optString("archive"));
         if (o.has("iniStatus")) s.append("\nGame.ini: ").append(o.optString("iniStatus"));
         if (o.has("rtp")) {
@@ -376,6 +407,12 @@ public final class GameAnalyzer
             JSONArray p = o.optJSONArray("patches");
             s.append("\nPatches: ").append(p == null || p.length() == 0 ? "-" : p.join(", ").replace("\"", ""));
         } catch (Exception ignored) {}
+        JSONArray compatibility = o.optJSONArray("compatibility");
+        for (int i = 0; compatibility != null && i < compatibility.length(); i++) {
+            JSONObject c = compatibility.optJSONObject(i);
+            if (c != null) s.append("\nCompatibilidad [").append(c.optString("status").toUpperCase(Locale.ROOT))
+                .append("]: ").append(c.optString("feature")).append(" — ").append(c.optString("detail"));
+        }
         JSONArray w = o.optJSONArray("warnings");
         for (int i = 0; w != null && i < w.length(); i++) s.append("\n⚠ ").append(w.optString(i));
         if (o.optBoolean("overridden")) s.append("\n(mkxpz-compat.json applied)");

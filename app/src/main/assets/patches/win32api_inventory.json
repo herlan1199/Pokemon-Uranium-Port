@@ -1,0 +1,1222 @@
+{
+  "source": "Scripts.rxdata",
+  "entries": 135,
+  "unique": 116,
+  "imports": [
+    {
+      "dll": "kernel32",
+      "function": "GetCurrentThreadId",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 3,
+      "source": "@@GetCurrentThreadId=Win32API.new('kernel32','GetCurrentThreadId', '%w()','l')"
+    },
+    {
+      "dll": "user32",
+      "function": "GetWindowThreadProcessId",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 4,
+      "source": "@@GetWindowThreadProcessId=Win32API.new('user32','GetWindowThreadProcessId', '%w(l p)','l')"
+    },
+    {
+      "dll": "user32",
+      "function": "FindWindowEx",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 5,
+      "source": "@@FindWindowEx=Win32API.new('user32','FindWindowEx', '%w(l l p p)','l')"
+    },
+    {
+      "dll": "user32",
+      "function": "SetWindowTextA",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 9,
+      "source": "swp = Win32API.new('user32', 'SetWindowTextA', %(l, p), 'i')"
+    },
+    {
+      "dll": "user32",
+      "function": "SetWindowPos",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 39,
+      "source": "swp = Win32API.new('user32', 'SetWindowPos', %(l, l, i, i, i, i, i), 'i')"
+    },
+    {
+      "dll": "user32",
+      "function": "GetClientRect",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 47,
+      "source": "Win32API.new('user32', 'GetClientRect', %w(l p), 'i').call(hWnd, rect)"
+    },
+    {
+      "dll": "user32",
+      "function": "GetWindowRect",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 55,
+      "source": "Win32API.new('user32', 'GetWindowRect', %w(l p), 'i').call(hWnd, rect)"
+    },
+    {
+      "dll": "user32",
+      "function": "ShowWindow",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 61,
+      "source": "window = Win32API.new('user32', 'ShowWindow', 'LL' ,'L')"
+    },
+    {
+      "dll": "user32",
+      "function": "SetWindowLong",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 67,
+      "source": "setWindowLong = Win32API.new('user32', 'SetWindowLong', 'LLL', 'L')"
+    },
+    {
+      "dll": "user32",
+      "function": "SetWindowPos",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 68,
+      "source": "setWindowPos = Win32API.new('user32', 'SetWindowPos', 'LLIIIII', 'I')"
+    },
+    {
+      "dll": "user32",
+      "function": "GetSystemMetrics",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 69,
+      "source": "metrics = Win32API.new('user32', 'GetSystemMetrics', 'I', 'I')"
+    },
+    {
+      "dll": "user32",
+      "function": "SetWindowLong",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 80,
+      "source": "setWindowLong = Win32API.new('user32', 'SetWindowLong', 'LLL', 'L')"
+    },
+    {
+      "dll": "user32",
+      "function": "SetWindowPos",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 81,
+      "source": "setWindowPos = Win32API.new('user32', 'SetWindowPos', 'LLIIIII', 'I')"
+    },
+    {
+      "dll": "user32",
+      "function": "GetSystemMetrics",
+      "section": 7,
+      "id": 88132239,
+      "name": "Win32API",
+      "line": 82,
+      "source": "metrics = Win32API.new('user32', 'GetSystemMetrics', 'I', 'I')"
+    },
+    {
+      "dll": "kernel32",
+      "function": "RtlMoveMemory",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": 4,
+      "source": "Win32API.new(\"kernel32\", \"RtlMoveMemory\", \"ppl\", \"\").call(buf, self, len)"
+    },
+    {
+      "dll": "msvcrt",
+      "function": "_read",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": 397,
+      "source": "Win32API.new(\"msvcrt\", \"_read\", \"lpl\", \"l\").call(@fd, buf, len)"
+    },
+    {
+      "dll": "msvcrt",
+      "function": "_write",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": 476,
+      "source": "Win32API.new(\"msvcrt\", \"_write\", \"lpl\", \"l\").call(@fd, data, 1)"
+    },
+    {
+      "dll": "kernel32",
+      "function": "AllocConsole",
+      "section": 9,
+      "id": 15259677,
+      "name": "DebugConsole",
+      "line": 44,
+      "source": "@apiAllocConsole = Win32API.new(\"kernel32\",\"AllocConsole\",\"\",\"l\")"
+    },
+    {
+      "dll": "kernel32",
+      "function": "CreateConsoleScreenBuffer",
+      "section": 9,
+      "id": 15259677,
+      "name": "DebugConsole",
+      "line": 45,
+      "source": "@apiCreateConsoleScreenBuffer = Win32API.new(\"kernel32\",\"CreateConsoleScreenBuffer\",\"nnpnp\",\"l\")"
+    },
+    {
+      "dll": "kernel32",
+      "function": "SetConsoleActiveScreenBuffer",
+      "section": 9,
+      "id": 15259677,
+      "name": "DebugConsole",
+      "line": 46,
+      "source": "@apiSetConsoleActiveScreenBuffer = Win32API.new(\"kernel32\",\"SetConsoleActiveScreenBuffer\",\"l\",\"s\")"
+    },
+    {
+      "dll": "kernel32",
+      "function": "WriteConsole",
+      "section": 9,
+      "id": 15259677,
+      "name": "DebugConsole",
+      "line": 47,
+      "source": "@apiWriteConsole = Win32API.new(\"kernel32\",\"WriteConsole\",\"lpnnn\",\"S\")"
+    },
+    {
+      "dll": "kernel32",
+      "function": "ReadConsole",
+      "section": 9,
+      "id": 15259677,
+      "name": "DebugConsole",
+      "line": 48,
+      "source": "@apiReadConsole = Win32API.new(\"kernel32\",\"ReadConsole\",\"lpnnn\",\"S\")"
+    },
+    {
+      "dll": "kernel32",
+      "function": "SetConsoleScreenBufferSize",
+      "section": 9,
+      "id": 15259677,
+      "name": "DebugConsole",
+      "line": 49,
+      "source": "@apiSetConsoleScreenBufferSize = Win32API.new(\"kernel32\",\"SetConsoleScreenBufferSize\",\"lp\",\"S\")"
+    },
+    {
+      "dll": "kernel32",
+      "function": "SetConsoleTitle",
+      "section": 9,
+      "id": 15259677,
+      "name": "DebugConsole",
+      "line": 50,
+      "source": "@apiSetConsoleTitle = Win32API.new(\"kernel32\",\"SetConsoleTitle\",\"p\",\"s\")"
+    },
+    {
+      "dll": "kernel32",
+      "function": "GetLastError",
+      "section": 9,
+      "id": 15259677,
+      "name": "DebugConsole",
+      "line": 122,
+      "source": "getlast = Win32API.new(\"kernel32\",\"GetLastError\",\"\",\"n\")"
+    },
+    {
+      "dll": "user32",
+      "function": "RegisterHotKey",
+      "section": 32,
+      "id": 8997981,
+      "name": "Sprite_Resizer",
+      "line": 15,
+      "source": "regHotKey = Win32API.new('user32', 'RegisterHotKey', 'LIII', 'I')"
+    },
+    {
+      "dll": "rubyscreen.dll",
+      "function": "TakeScreenshot",
+      "section": 32,
+      "id": 8997981,
+      "name": "Sprite_Resizer",
+      "line": 209,
+      "source": "takescreen=Win32API.new(\"rubyscreen.dll\",\"TakeScreenshot\",\"p\",\"i\")"
+    },
+    {
+      "dll": "kernel32",
+      "function": "RtlMoveMemory",
+      "section": 32,
+      "id": 8997981,
+      "name": "Sprite_Resizer",
+      "line": 659,
+      "source": "RtlMoveMemory_pi = Win32API.new('kernel32', 'RtlMoveMemory', 'pii', 'i')"
+    },
+    {
+      "dll": "kernel32",
+      "function": "RtlMoveMemory",
+      "section": 32,
+      "id": 8997981,
+      "name": "Sprite_Resizer",
+      "line": 660,
+      "source": "RtlMoveMemory_ip = Win32API.new('kernel32', 'RtlMoveMemory', 'ipi', 'i')"
+    },
+    {
+      "dll": "./rubyscreen.dll",
+      "function": "SwapRgb",
+      "section": 32,
+      "id": 8997981,
+      "name": "Sprite_Resizer",
+      "line": 661,
+      "source": "SwapRgb = Win32API.new('./rubyscreen.dll', 'SwapRgb', 'pi', '') rescue nil"
+    },
+    {
+      "dll": "audio.dll",
+      "function": "AudioContextInitialize",
+      "section": 49,
+      "id": 9600490,
+      "name": "Audio",
+      "line": 31,
+      "source": "init = Win32API.new(\"audio.dll\", \"AudioContextInitialize\", '', 'l')"
+    },
+    {
+      "dll": "audio.dll",
+      "function": "AudioContextFree",
+      "section": 49,
+      "id": 9600490,
+      "name": "Audio",
+      "line": 37,
+      "source": "init = Win32API.new(\"audio.dll\", \"AudioContextFree\", 'l', '')"
+    },
+    {
+      "dll": "kernel32.dll",
+      "function": "LoadLibrary",
+      "section": 49,
+      "id": 9600490,
+      "name": "Audio",
+      "line": 74,
+      "source": "w32_LL = Win32API.new(\"kernel32.dll\", \"LoadLibrary\", 'p', 'l') # :nodoc:"
+    },
+    {
+      "dll": "kernel32.dll",
+      "function": "FreeLibrary",
+      "section": 49,
+      "id": 9600490,
+      "name": "Audio",
+      "line": 75,
+      "source": "w32_FL = Win32API.new(\"kernel32.dll\", \"FreeLibrary\", 'p', 'l')# :nodoc:"
+    },
+    {
+      "dll": "audio.dll",
+      "function": "AudioContextIsActive",
+      "section": 49,
+      "id": 9600490,
+      "name": "Audio",
+      "line": 79,
+      "source": "AudioContextIsActive=Win32API.new(\"audio.dll\",\"AudioContextIsActive\",\"l\",\"l\")# :nodoc:"
+    },
+    {
+      "dll": "audio.dll",
+      "function": "AudioContextPlay",
+      "section": 49,
+      "id": 9600490,
+      "name": "Audio",
+      "line": 80,
+      "source": "AudioContextPlay=Win32API.new(\"audio.dll\",\"AudioContextPlay\",\"lpllll\",\"\")# :nodoc:"
+    },
+    {
+      "dll": "audio.dll",
+      "function": "AudioContextStop",
+      "section": 49,
+      "id": 9600490,
+      "name": "Audio",
+      "line": 81,
+      "source": "AudioContextStop=Win32API.new(\"audio.dll\",\"AudioContextStop\",\"l\",\"\")# :nodoc:"
+    },
+    {
+      "dll": "audio.dll",
+      "function": "AudioContextFadeOut",
+      "section": 49,
+      "id": 9600490,
+      "name": "Audio",
+      "line": 82,
+      "source": "AudioContextFadeOut=Win32API.new(\"audio.dll\",\"AudioContextFadeOut\",\"ll\",\"\")# :nodoc:"
+    },
+    {
+      "dll": "audio.dll",
+      "function": "AudioContextGetPosition",
+      "section": 49,
+      "id": 9600490,
+      "name": "Audio",
+      "line": 83,
+      "source": "AudioContextGetPosition=Win32API.new(\"audio.dll\",\"AudioContextGetPosition\",\"l\",\"l\")# :nodoc:"
+    },
+    {
+      "dll": "audio.dll",
+      "function": "AudioContextFadeIn",
+      "section": 49,
+      "id": 9600490,
+      "name": "Audio",
+      "line": 84,
+      "source": "AudioContextFadeIn=Win32API.new(\"audio.dll\",\"AudioContextFadeIn\",\"ll\",\"\")# :nodoc:"
+    },
+    {
+      "dll": "audio.dll",
+      "function": "AudioContextSetVolume",
+      "section": 49,
+      "id": 9600490,
+      "name": "Audio",
+      "line": 85,
+      "source": "AudioContextSetVolume=Win32API.new(\"audio.dll\",\"AudioContextSetVolume\",\"ll\",\"\")# :nodoc:"
+    },
+    {
+      "dll": "audio.dll",
+      "function": "AudioContextSEPlay",
+      "section": 49,
+      "id": 9600490,
+      "name": "Audio",
+      "line": 86,
+      "source": "AudioContextSEPlay=Win32API.new(\"audio.dll\",\"AudioContextSEPlay\",\"lplll\",\"\")# :nodoc:"
+    },
+    {
+      "dll": "winmm.dll",
+      "function": "waveOutOpen",
+      "section": 50,
+      "id": 83978462,
+      "name": "AudioUtilities",
+      "line": 85,
+      "source": "waveOutOpen=Win32API.new(\"winmm.dll\",\"waveOutOpen\",\"plplll\",\"l\")"
+    },
+    {
+      "dll": "winmm.dll",
+      "function": "waveOutPrepareHeader",
+      "section": 50,
+      "id": 83978462,
+      "name": "AudioUtilities",
+      "line": 86,
+      "source": "waveOutPrepareHeader=Win32API.new(\"winmm.dll\",\"waveOutPrepareHeader\",\"lpl\",\"l\")"
+    },
+    {
+      "dll": "winmm.dll",
+      "function": "waveOutWrite",
+      "section": 50,
+      "id": 83978462,
+      "name": "AudioUtilities",
+      "line": 87,
+      "source": "waveOutWrite=Win32API.new(\"winmm.dll\",\"waveOutWrite\",\"lpl\",\"l\")"
+    },
+    {
+      "dll": "winmm.dll",
+      "function": "waveOutSetVolume",
+      "section": 50,
+      "id": 83978462,
+      "name": "AudioUtilities",
+      "line": 88,
+      "source": "waveOutSetVolume=Win32API.new(\"winmm.dll\",\"waveOutSetVolume\",\"ll\",\"l\")"
+    },
+    {
+      "dll": "winmm.dll",
+      "function": "waveOutClose",
+      "section": 50,
+      "id": 83978462,
+      "name": "AudioUtilities",
+      "line": 89,
+      "source": "waveOutClose=Win32API.new(\"winmm.dll\",\"waveOutClose\",\"l\",\"l\")"
+    },
+    {
+      "dll": "winmm.dll",
+      "function": "waveOutGetNumDevs",
+      "section": 50,
+      "id": 83978462,
+      "name": "AudioUtilities",
+      "line": 90,
+      "source": "waveOutGetNumDevs=Win32API.new(\"winmm.dll\",\"waveOutGetNumDevs\",\"\",\"l\")"
+    },
+    {
+      "dll": "kernel32",
+      "function": "RtlMoveMemory",
+      "section": 50,
+      "id": 83978462,
+      "name": "AudioUtilities",
+      "line": 94,
+      "source": "rtlMoveMemory_pi = Win32API.new('kernel32', 'RtlMoveMemory', 'pii', 'i')"
+    },
+    {
+      "dll": "winmm.dll",
+      "function": "waveOutUnprepareHeader",
+      "section": 50,
+      "id": 83978462,
+      "name": "AudioUtilities",
+      "line": 153,
+      "source": "waveOutUnprepareHeader=Win32API.new(\"winmm.dll\",\"waveOutUnprepareHeader\",\"lpl\",\"l\")"
+    },
+    {
+      "dll": "winmm.dll",
+      "function": "waveOutClose",
+      "section": 50,
+      "id": 83978462,
+      "name": "AudioUtilities",
+      "line": 154,
+      "source": "waveOutClose=Win32API.new(\"winmm.dll\",\"waveOutClose\",\"l\",\"l\")"
+    },
+    {
+      "dll": "winmm",
+      "function": "mciSendString",
+      "section": 50,
+      "id": 83978462,
+      "name": "AudioUtilities",
+      "line": 1297,
+      "source": "MciSendString = Win32API.new('winmm','mciSendString','%w(p,p,l,l)','l')"
+    },
+    {
+      "dll": "winmm",
+      "function": "mciGetErrorString",
+      "section": 50,
+      "id": 83978462,
+      "name": "AudioUtilities",
+      "line": 1298,
+      "source": "MciErrorString = Win32API.new('winmm','mciGetErrorString','%w(l,p,l)','l')"
+    },
+    {
+      "dll": "Kernel32.dll",
+      "function": "LoadLibrary",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 279,
+      "source": "@@loadlib=Win32API.new(\"Kernel32.dll\",\"LoadLibrary\",'p','')"
+    },
+    {
+      "dll": "gif.dll",
+      "function": "GifToPngFiles",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 282,
+      "source": "GifToPngFiles=Win32API.new(\"gif.dll\",\"GifToPngFiles\",'pp','l')"
+    },
+    {
+      "dll": "gif.dll",
+      "function": "GifToPngFilesInMemory",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 283,
+      "source": "GifToPngFilesInMemory=Win32API.new(\"gif.dll\",\"GifToPngFilesInMemory\",'plp','l')"
+    },
+    {
+      "dll": "gif.dll",
+      "function": "CopyDataString",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 284,
+      "source": "CopyDataString=Win32API.new(\"gif.dll\",\"CopyDataString\",'lpl','l')"
+    },
+    {
+      "dll": "gif.dll",
+      "function": "FreeDataString",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 285,
+      "source": "FreeDataString=Win32API.new(\"gif.dll\",\"FreeDataString\",'l','')"
+    },
+    {
+      "dll": "kernel32",
+      "function": "FormatMessageA",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 426,
+      "source": "FormatMessageA=Win32API.new(\"kernel32\",\"FormatMessageA\",\"LPLLPLP\",\"L\")"
+    },
+    {
+      "dll": "advapi32",
+      "function": "RegOpenKeyExA",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 427,
+      "source": "RegOpenKeyExA=Win32API.new(\"advapi32\",\"RegOpenKeyExA\",\"LPLLP\",\"L\")"
+    },
+    {
+      "dll": "advapi32",
+      "function": "RegCloseKey",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 428,
+      "source": "RegCloseKey=Win32API.new(\"advapi32\",\"RegCloseKey\",\"L\",\"L\")"
+    },
+    {
+      "dll": "advapi32",
+      "function": "RegQueryValueExA",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 429,
+      "source": "RegQueryValueExA=Win32API.new(\"advapi32\",\"RegQueryValueExA\",\"LPLPPP\",\"L\")"
+    },
+    {
+      "dll": "kernel32",
+      "function": "RtlMoveMemory",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 490,
+      "source": "rtlMoveMemory_pi = Win32API.new('kernel32', 'RtlMoveMemory', 'pii', 'i')"
+    },
+    {
+      "dll": "kernel32",
+      "function": "RtlMoveMemory",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 516,
+      "source": "rtlMoveMemory_pi = Win32API.new('kernel32', 'RtlMoveMemory', 'pii', 'i')"
+    },
+    {
+      "dll": "shell32.dll",
+      "function": "SHGetKnownFolderPath",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 550,
+      "source": "shGetKnownFolderPath=Win32API.new(\"shell32.dll\",\"SHGetKnownFolderPath\",\"pllp\",\"i\") rescue nil"
+    },
+    {
+      "dll": "ole32.dll",
+      "function": "CoTaskMemFree",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 551,
+      "source": "coTaskMemFree=Win32API.new(\"ole32.dll\",\"CoTaskMemFree\",\"i\",\"\") rescue nil"
+    },
+    {
+      "dll": "kernel32",
+      "function": "GetPrivateProfileString",
+      "section": 54,
+      "id": 21016931,
+      "name": "* SpriteWindow",
+      "line": 656,
+      "source": "gps = Win32API.new('kernel32', 'GetPrivateProfileString',%w(p p p p l p), 'l')"
+    },
+    {
+      "dll": "user32.dll",
+      "function": "PeekMessage",
+      "section": 57,
+      "id": 78939102,
+      "name": "TextEntry",
+      "line": 609,
+      "source": "@peekMessage=Win32API.new(\"user32.dll\",\"PeekMessage\",\"pliii\",\"i\") rescue nil"
+    },
+    {
+      "dll": "user32.dll",
+      "function": "ToUnicode",
+      "section": 57,
+      "id": 78939102,
+      "name": "TextEntry",
+      "line": 780,
+      "source": "@toUnicode=Win32API.new(\"user32.dll\",\"ToUnicode\",\"iippii\",\"i\") rescue nil"
+    },
+    {
+      "dll": "user32.dll",
+      "function": "MapVirtualKey",
+      "section": 57,
+      "id": 78939102,
+      "name": "TextEntry",
+      "line": 781,
+      "source": "@mapVirtualKey=Win32API.new(\"user32.dll\",\"MapVirtualKey\",\"ii\",\"i\") rescue nil"
+    },
+    {
+      "dll": "user32.dll",
+      "function": "GetKeyboardState",
+      "section": 57,
+      "id": 78939102,
+      "name": "TextEntry",
+      "line": 782,
+      "source": "@getKeyboardState=Win32API.new(\"user32.dll\",\"GetKeyboardState\",\"p\",\"i\") rescue nil"
+    },
+    {
+      "dll": "winmm",
+      "function": "mciSendString",
+      "section": 62,
+      "id": 96709849,
+      "name": "Scene_Movie",
+      "line": 17,
+      "source": "movie = Win32API.new('winmm','mciSendString','%w(p,p,l,l)','V')"
+    },
+    {
+      "dll": "user32",
+      "function": "SendMessage",
+      "section": 62,
+      "id": 96709849,
+      "name": "Scene_Movie",
+      "line": 20,
+      "source": "@message = Win32API.new('user32','SendMessage','%w(l,l,l,l)','V')"
+    },
+    {
+      "dll": "user32",
+      "function": "GetSystemMetrics",
+      "section": 62,
+      "id": 96709849,
+      "name": "Scene_Movie",
+      "line": 21,
+      "source": "@detector = Win32API.new('user32','GetSystemMetrics','%w(l)','L')"
+    },
+    {
+      "dll": "kernel32.dll",
+      "function": "GetSystemPowerStatus",
+      "section": 98,
+      "id": 34078611,
+      "name": "* PField_Field",
+      "line": 2234,
+      "source": "sps=Win32API.new('kernel32.dll','GetSystemPowerStatus','p','l')"
+    },
+    {
+      "dll": "kernel32",
+      "function": "GetCurrentThreadId",
+      "section": 162,
+      "id": 32588835,
+      "name": "PSystem_Controls",
+      "line": 4,
+      "source": "getCurrentThreadId=Win32API.new('kernel32','GetCurrentThreadId', '%w()','l')"
+    },
+    {
+      "dll": "user32",
+      "function": "GetWindowThreadProcessId",
+      "section": 162,
+      "id": 32588835,
+      "name": "PSystem_Controls",
+      "line": 5,
+      "source": "getWindowThreadProcessId=Win32API.new('user32','GetWindowThreadProcessId', '%w(l p)','l')"
+    },
+    {
+      "dll": "user32",
+      "function": "GetAsyncKeyState",
+      "section": 162,
+      "id": 32588835,
+      "name": "PSystem_Controls",
+      "line": 37,
+      "source": "@GetKeyState=Win32API.new(\"user32\", \"GetAsyncKeyState\", \"i\", \"i\")"
+    },
+    {
+      "dll": "user32",
+      "function": "GetForegroundWindow",
+      "section": 162,
+      "id": 32588835,
+      "name": "PSystem_Controls",
+      "line": 38,
+      "source": "@GetForegroundWindow=Win32API.new(\"user32\", \"GetForegroundWindow\", \"\", \"i\")"
+    },
+    {
+      "dll": "user32",
+      "function": "GetSystemMetrics",
+      "section": 162,
+      "id": 32588835,
+      "name": "PSystem_Controls",
+      "line": 260,
+      "source": "gsm = Win32API.new('user32', 'GetSystemMetrics', 'i', 'i')"
+    },
+    {
+      "dll": "user32",
+      "function": "GetCursorPos",
+      "section": 162,
+      "id": 32588835,
+      "name": "PSystem_Controls",
+      "line": 261,
+      "source": "@GetCursorPos = Win32API.new('user32', 'GetCursorPos', 'p', 'i')"
+    },
+    {
+      "dll": "user32",
+      "function": "SetCapture",
+      "section": 162,
+      "id": 32588835,
+      "name": "PSystem_Controls",
+      "line": 262,
+      "source": "@SetCapture = Win32API.new('user32', 'SetCapture', 'p', 'i')"
+    },
+    {
+      "dll": "user32",
+      "function": "ReleaseCapture",
+      "section": 162,
+      "id": 32588835,
+      "name": "PSystem_Controls",
+      "line": 263,
+      "source": "@ReleaseCapture = Win32API.new('user32', 'ReleaseCapture', '', 'i')"
+    },
+    {
+      "dll": "user32",
+      "function": "ScreenToClient",
+      "section": 162,
+      "id": 32588835,
+      "name": "PSystem_Controls",
+      "line": 276,
+      "source": "screenToClient = Win32API.new('user32', 'ScreenToClient', %w(l p), 'i')"
+    },
+    {
+      "dll": "rubyscreen.dll",
+      "function": "TakeScreenshot",
+      "section": 164,
+      "id": 28020777,
+      "name": "PSystem_System",
+      "line": 94,
+      "source": "takescreen=Win32API.new(\"rubyscreen.dll\",\"TakeScreenshot\",\"%w(p)\",\"i\")"
+    },
+    {
+      "dll": "gdi32",
+      "function": "AddFontResource",
+      "section": 164,
+      "id": 28020777,
+      "name": "PSystem_System",
+      "line": 178,
+      "source": "AFR = Win32API.new('gdi32', 'AddFontResource', ['P'], 'L')"
+    },
+    {
+      "dll": "kernel32",
+      "function": "WriteProfileString",
+      "section": 164,
+      "id": 28020777,
+      "name": "PSystem_System",
+      "line": 179,
+      "source": "WPS = Win32API.new('kernel32', 'WriteProfileString', ['P'] * 3, 'L')"
+    },
+    {
+      "dll": "user32",
+      "function": "PostMessage",
+      "section": 164,
+      "id": 28020777,
+      "name": "PSystem_System",
+      "line": 180,
+      "source": "SM = Win32API.new('user32', 'PostMessage', ['L'] * 4, 'L')"
+    },
+    {
+      "dll": "winmm",
+      "function": "mciSendString",
+      "section": 165,
+      "id": 8717294,
+      "name": "* PSystem_Utilities",
+      "line": 53,
+      "source": "mciSendString=Win32API.new('winmm','mciSendString','%w(p,p,l,l)','l')"
+    },
+    {
+      "dll": "shell32.dll",
+      "function": "SHGetSpecialFolderLocation",
+      "section": 165,
+      "id": 8717294,
+      "name": "* PSystem_Utilities",
+      "line": 78,
+      "source": "shGetSpecialFolderLocation=Win32API.new(\"shell32.dll\",\"SHGetSpecialFolderLocation\",\"llp\",\"i\")"
+    },
+    {
+      "dll": "shell32.dll",
+      "function": "SHGetPathFromIDList",
+      "section": 165,
+      "id": 8717294,
+      "name": "* PSystem_Utilities",
+      "line": 79,
+      "source": "shGetPathFromIDList=Win32API.new(\"shell32.dll\",\"SHGetPathFromIDList\",\"lp\",\"i\")"
+    },
+    {
+      "dll": "kernel32",
+      "function": "GetUserGeoID",
+      "section": 165,
+      "id": 8717294,
+      "name": "* PSystem_Utilities",
+      "line": 95,
+      "source": "getUserGeoID=Win32API.new(\"kernel32\",\"GetUserGeoID\",\"l\",\"i\") rescue nil"
+    },
+    {
+      "dll": "kernel32",
+      "function": "GetUserDefaultLangID",
+      "section": 165,
+      "id": 8717294,
+      "name": "* PSystem_Utilities",
+      "line": 105,
+      "source": "getUserDefaultLangID=Win32API.new(\"kernel32\",\"GetUserDefaultLangID\",\"\",\"i\") rescue nil"
+    },
+    {
+      "dll": "advapi32.dll",
+      "function": "GetUserName",
+      "section": 165,
+      "id": 8717294,
+      "name": "* PSystem_Utilities",
+      "line": 603,
+      "source": "getUserName=Win32API.new('advapi32.dll','GetUserName','pp','i')"
+    },
+    {
+      "dll": "user32",
+      "function": "ShowCursor",
+      "section": 175,
+      "id": 60338084,
+      "name": "Mouse Input",
+      "line": 38,
+      "source": "@cursor = Win32API.new(\"user32\", \"ShowCursor\", \"i\", \"i\" )"
+    },
+    {
+      "dll": "RGSS Linker.dll",
+      "function": "RGSSLinker_Initialize",
+      "section": 248,
+      "id": 31714390,
+      "name": "RGSS Linker",
+      "line": 10,
+      "source": "@RGSS_Linker = {:core => Win32API.new(\"RGSS Linker.dll\",\"RGSSLinker_Initialize\",\"p\",\"i\")}"
+    },
+    {
+      "dll": "kernel32",
+      "function": "GetPrivateProfileString",
+      "section": 248,
+      "id": 31714390,
+      "name": "RGSS Linker",
+      "line": 11,
+      "source": "Win32API.new(\"kernel32\",\"GetPrivateProfileString\",\"ppppip\",\"i\").call(\"Game\",\"Library\",0,lib_name = \"\\x00\"*32,32,\".//Uranium.ini\")"
+    },
+    {
+      "dll": "NoDeactivate",
+      "function": "Start",
+      "section": 257,
+      "id": 583604,
+      "name": "Main",
+      "line": 19,
+      "source": "Start = Win32API.new(\"NoDeactivate\", \"Start\", '', '')"
+    },
+    {
+      "dll": "NoDeactivate",
+      "function": "InFocus",
+      "section": 257,
+      "id": 583604,
+      "name": "Main",
+      "line": 20,
+      "source": "InFocus = Win32API.new(\"NoDeactivate\", \"InFocus\", '', 'i')"
+    },
+    {
+      "dll": "kernel32.dll",
+      "function": "GetCurrentProcess",
+      "section": 257,
+      "id": 583604,
+      "name": "Main",
+      "line": 38,
+      "source": "getCurrentProcess=Win32API.new(\"kernel32.dll\",\"GetCurrentProcess\",\"\",\"l\")"
+    },
+    {
+      "dll": "kernel32.dll",
+      "function": "SetPriorityClass",
+      "section": 257,
+      "id": 583604,
+      "name": "Main",
+      "line": 39,
+      "source": "setPriorityClass=Win32API.new(\"kernel32.dll\",\"SetPriorityClass\",%w(l i),\"\")"
+    },
+    {
+      "dll": "ws2_32",
+      "function": "accept",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "bind",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "closesocket",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "connect",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "gethostbyaddr",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "gethostbyname",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "gethostname",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "getservbyname",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "htonl",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "htons",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "inet_addr",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "inet_ntoa",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "listen",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "recv",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "select",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "send",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "setsockopt",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "shutdown",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "socket",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "ws2_32",
+      "function": "WSAGetLastError",
+      "section": 8,
+      "id": 76479534,
+      "name": "Sockets",
+      "line": null,
+      "source": "Win32API.new(DLL, ...); DLL = \"ws2_32\""
+    },
+    {
+      "dll": "RPG.net.dll",
+      "function": "InputGetWheelDelta",
+      "section": 175,
+      "id": null,
+      "name": "Mouse Input",
+      "line": 32,
+      "source": "Win32API.new(RNET, ...); RNET = \"RPG.net.dll\" when file exists"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "save_pallete",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "modify_pallete",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "scroll_up",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "scroll_down",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "scroll_right",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "scroll_left",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "to_retro",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "modify_color",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "add_outline",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "to_negative",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "set_pattern",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "version",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    },
+    {
+      "dll": "KleinBitmap.dll",
+      "function": "compare_bitmap",
+      "section": 189,
+      "id": null,
+      "name": "Klein BitmapFunctions",
+      "line": null,
+      "source": "Win32API.new(KLEIN_BFUNCS_DLL, func, ...); DLL constant is KleinBitmap.dll"
+    }
+  ]
+}

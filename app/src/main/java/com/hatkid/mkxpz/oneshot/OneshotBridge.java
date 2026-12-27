@@ -2,6 +2,7 @@ package com.hatkid.mkxpz.oneshot;
 
 import android.animation.ObjectAnimator;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -9,6 +10,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.inputmethod.InputMethodManager;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -131,6 +133,10 @@ public class OneshotBridge
         switch (cmd) {
             case "user_name":
                 return a == null ? "Android" : Prefs.playerName(a);
+            case "monotonic_ms":
+                return Long.toString(android.os.SystemClock.elapsedRealtime());
+            case "game_focused":
+                return a != null && a.hasWindowFocus() ? "1" : "0";
             case "lang":
                 return Locale.getDefault().getLanguage() + "_" + Locale.getDefault().getCountry();
             case "steam_lang":
@@ -150,7 +156,15 @@ public class OneshotBridge
                 return "";
             }
             case "msgbox":
-                return a == null ? "1" : msgbox(a, arg);
+                return a == null ? "0" : msgbox(a, arg);
+            case "win32_msgbox": {
+                if (a == null) return "0";
+                String result = msgbox(a, arg);
+                String[] parts = arg.split("\n", 2);
+                int type = parts.length > 0 ? parseInt(parts[0], 0) : 0;
+                if (type == 1) return "1".equals(result) ? "6" : "7"; // IDYES / IDNO
+                return "1"; // IDOK
+            }
             case "text_input":
                 return a == null ? "" : textInput(a, arg);
             case "allow_exit":
@@ -242,12 +256,16 @@ public class OneshotBridge
     {
         String[] p = arg.split("\n", 2);
         final int type = parseInt(p[0], 0);
-        final String text = p.length > 1 ? p[1].trim() : "";
+        String body = p.length > 1 ? p[1] : "";
+        String[] messageParts = body.split("\n", 2);
+        final String caption = messageParts.length > 1 ? messageParts[0].trim() : "";
+        final String text = messageParts.length > 1 ? messageParts[1].trim() : body.trim();
         final CountDownLatch latch = new CountDownLatch(1);
         final AtomicReference<String> res = new AtomicReference<>("0");
 
         UI.post(() -> {
             AlertDialog.Builder b = Ui.dialog(a).setMessage(text).setCancelable(false);
+            if (!caption.isEmpty()) b.setTitle(caption);
             // Msg::INFO = 0, YESNO = 1, WARN = 2, ERR = 3
             if (type == 1) {
                 b.setPositiveButton(yes, (d, w) -> res.set("1"));
@@ -276,28 +294,59 @@ public class OneshotBridge
         return res.get();
     }
 
-    /** Blocking text input. arg = "prompt\ndefault". */
+    /** Blocking text input. Protocol: prompt\ndefault\nminLength\nmaxLength\nmode. */
     private static String textInput(MainActivity a, String arg)
     {
-        String[] p = arg.split("\n", 2);
-        final String prompt = p[0];
+        String[] p = arg.split("\n", -1);
+        final String prompt = p.length > 0 ? p[0] : "";
         final String def = p.length > 1 ? p[1] : "";
+        final int minLength = p.length > 2 ? Math.max(0, parseInt(p[2], 0)) : 0;
+        final int maxLength = p.length > 3 ? Math.max(0, parseInt(p[3], 0)) : 0;
+        final int mode = p.length > 4 ? parseInt(p[4], 0) : 0;
         final CountDownLatch latch = new CountDownLatch(1);
         final AtomicReference<String> res = new AtomicReference<>(def);
 
         UI.post(() -> {
             final EditText et = new EditText(a);
             et.setSingleLine(true);
-            et.setInputType(InputType.TYPE_CLASS_TEXT);
+            et.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+            if (maxLength > 0)
+                et.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(maxLength) });
             et.setText(def);
+            et.setSelection(et.getText().length());
             FrameLayout box = new FrameLayout(a);
             int pad = Ui.dp(a, 20);
             box.setPadding(pad, Ui.dp(a, 8), pad, 0);
             box.addView(et);
             AlertDialog d = Ui.dialog(a).setTitle(prompt).setView(box).setCancelable(false)
-                .setPositiveButton(android.R.string.ok, (di, w) -> res.set(et.getText().toString()))
+                .setPositiveButton(android.R.string.ok, null)
                 .create();
-            d.setOnDismissListener(di -> latch.countDown());
+            d.setOnShowListener(dialog -> {
+                d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                    String value = et.getText().toString();
+                    if (value.length() < minLength) {
+                        et.setError("Minimum: " + minLength + " characters");
+                        et.requestFocus();
+                        return;
+                    }
+                    res.set(value);
+                    d.dismiss();
+                });
+                et.requestFocus();
+                et.postDelayed(() -> {
+                    try {
+                        InputMethodManager imm = (InputMethodManager) a.getSystemService(Context.INPUT_METHOD_SERVICE);
+                        if (imm != null) imm.showSoftInput(et, InputMethodManager.SHOW_IMPLICIT);
+                    } catch (Exception ignored) {}
+                }, 180);
+            });
+            d.setOnDismissListener(di -> {
+                try {
+                    InputMethodManager imm = (InputMethodManager) a.getSystemService(Context.INPUT_METHOD_SERVICE);
+                    if (imm != null) imm.hideSoftInputFromWindow(et.getWindowToken(), 0);
+                } catch (Exception ignored) {}
+                latch.countDown();
+            });
             try {
                 d.show();
             } catch (Exception e) {
